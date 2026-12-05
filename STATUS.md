@@ -10,7 +10,7 @@ _Snapshot of where the project stands right now and what's next._
 address bar**; installed, it opens in its own window with the λ icon, like a normal app. No download button,
 no Electron, no SwiftUI (both tried and deleted; still in git history).
 
-**Done on branch `web-app` (not yet committed)**
+**Done — live since 2026-12-05** (commit `c991469` "Installable web app (PWA)", merged `web-app` → `main`)
 - Deleted `AlphabetMath - Desktop/` (Electron) and the `release/` line in `.gitignore`.
   The SwiftUI shell (`AlphabetMath - Apple/`, branch `swiftui-shell`) was never committed — deleted.
 - λ icon moved to `brand/` (`icon-1024.png` + recipe `icon-source.html`); sizes 192/512/180 in
@@ -21,12 +21,16 @@ no Electron, no SwiftUI (both tried and deleted; still in git history).
   when offline**. Switched on by `App/src/register-sw.js`, website build only.
 - Help / About: **Get Started removed**; the left side now ends paragraph → `v0.0.1`. The About row's subtitle
   is **"Introduction & Contact"**.
+- λ browser-tab icon (`<link rel="icon">` in `App/index.html`).
+- Live site checked: rebuild succeeded; manifest, icons and `sw.js` served; offline helper running; Help / About
+  has no Get Started. (Offline tested locally with the server switched off — the whole app opened.)
+- Old Electron release `v01` (`AlphabetMath.dmg`) deleted on github.com; its download link now gives "not found".
+  The bare `v01` tag is still there — harmless, delete any time.
 
 **Next**
-1. User: commit + push `web-app` in GitHub Desktop, then merge into `main` and push (rebuilds the site).
-2. User: on github.com delete the old Electron release (tag `v01`, `AlphabetMath.dmg`).
-3. Check the live site: install icon shows, the installed window opens, it opens offline after one visit.
-4. Own domain (`alphabetmath.app`), later. 5. The function-modeling tool — drafted in `interactives/`.
+1. Own domain (`alphabetmath.app`), later.
+2. The function-modeling tool (vectors + matrices; algebra steps animated as geometry) — drafted in
+   `interactives/`, ported when ready.
 
 ---
 

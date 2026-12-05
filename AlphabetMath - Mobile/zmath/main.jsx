@@ -7,7 +7,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./app.jsx";
 
 // The brain owns shell chrome: title is set here so neither index.html needs it.
-document.title = "AlphabetMath — Home Menu";
+document.title = "AlphabetMath";
 
 // Graceful render boundary — shows the real error instead of a blank screen.
 class ErrorBoundary extends React.Component {
