@@ -1,18 +1,20 @@
 # Project rules (persistent)
 
 - **One brain:** all app source lives in `AlphabetMath - Mobile/zmath/`. Edit code THERE, nowhere else.
-- **The product is the desktop app** (`AlphabetMath - Desktop/`, Electron). It holds no app code: it opens a
-  window onto the Mobile reader. Three readers, one brain:
-  - `AlphabetMath - Desktop/` — **the product.** `main.js` serves the Mobile folder at `app://alphabetmath/`.
-  - `AlphabetMath - Mobile/index.html` — the no-build reader the desktop app shows; also the browser preview
-    at `localhost:5500`. When the user says "the app", they mean this app.
-  - `AlphabetMath - App/` — the Vite build. A THIN READER (`src/main.jsx` imports the brain). Never copy brain
-    source into it.
-- **The desktop app is identical to the Mobile reader.** No desktop-only design or features.
+- **The product is an installable web app (PWA)** — the website https://nasuak0.github.io/alphabetmath.
+  Chrome/Edge show an install icon in the address bar; installed, it opens in its own window. There is NO
+  Electron or SwiftUI app any more (both deleted; still in git history). Two readers, one brain:
+  - `AlphabetMath - Mobile/index.html` — the no-build reader; the browser preview at `localhost:5500`.
+    When the user says "the app", they mean this app.
+  - `AlphabetMath - App/` — the Vite build the website is made from. A THIN READER (`src/main.jsx` imports the
+    brain). Never copy brain source into it. Its install/offline plumbing is shell-only:
+    `public/manifest.webmanifest`, `public/icons/`, `public/sw.js` (internet first, saved copy when offline)
+    and `src/register-sw.js` (website build only, never in `npm run dev`).
+- **The website is identical to the Mobile reader.** No installed-only design or features.
+- **App icon:** the λ — `brand/icon-1024.png`, recipe in `brand/icon-source.html`; `App/public/icons/` are resized copies.
 - **Offline:** React, ReactDOM and Babel are kept in `AlphabetMath - Mobile/vendor/`. Never point them back at a CDN.
 - **Drafts stay outside the app.** `interactives/` + `AlphabetMath - Mobile/explore/` are the drafting table;
-  only finished pieces are ported into `zmath/`. The packaged app contains only `index.html`, `zmath/` and
-  `vendor/` — never `explore/`.
+  only finished pieces are ported into `zmath/`. The website build contains only the brain — never `explore/`.
 - `uploads/`, `scraps/`, `_ds/` are studio-only — never ship to GitHub.
 - **Workflow: the user requires a precise plan and explicit consent BEFORE any edit.** Think first, state exactly
   what will change, wait for a green light. Explain in plain, simple English.

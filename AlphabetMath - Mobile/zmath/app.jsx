@@ -248,7 +248,7 @@ function AboutScreen({ eyebrows, onOpen }) {
         <button type="button" className="link-card" aria-haspopup="dialog"
                 onClick={() => onOpen({ type: 'about' })}>
           <span className="link-ic light"><Icon name="info" size={22} stroke="#3f7de6" sw={2.4} /></span>
-          <span className="link-tx"><b>Help / About</b><span>Introduction &amp; Installation</span></span>
+          <span className="link-tx"><b>Help / About</b><span>Introduction &amp; Contact</span></span>
         </button>
         <div className="about-links">
           {links.map(l => (

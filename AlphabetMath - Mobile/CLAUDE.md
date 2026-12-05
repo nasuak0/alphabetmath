@@ -26,10 +26,10 @@ AlphabetMath - App/              ← Reader #2: a Vite build (sibling folder)
   local **`vendor/`** folder (offline — never point them back at a CDN) plus a small **ESM+JSX
   import-graph loader** that fetches each `zmath/` module, Babel-transforms the JSX in the
   browser, swaps the bare `react` / `react-dom` / `react-dom/client` imports for tiny shims over
-  `window.React` / `window.ReactDOM`, and runs it. No `npm install`, no bundler. The desktop app
-  (`../AlphabetMath - Desktop/`) shows exactly this reader, served at `app://alphabetmath/`.
+  `window.React` / `window.ReactDOM`, and runs it. No `npm install`, no bundler.
 - **Reader #2 (the App, real build):** Vite imports the same `zmath/` files natively and
-  bundles them into a shippable `dist/`.
+  bundles them into a shippable `dist/` — the website, which is also the installable web app
+  (manifest + offline helper live in `AlphabetMath - App/public/`, not here).
 
 Because both read `zmath/`, the two versions **can't drift apart** — provided nobody copies
 brain source into the App. Protect that (see Guardrails).

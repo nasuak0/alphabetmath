@@ -4,9 +4,35 @@ _Snapshot of where the project stands right now and what's next._
 
 ---
 
-## NOW (2026-11-14) — becoming a desktop app
+## NOW (2026-12-05) — an installable web app (PWA)
 
-**Direction:** AlphabetMath is now a **desktop app** (Electron, like VS Code). It looks and works
+**Direction:** AlphabetMath stays a **web app** — the website. Chrome/Edge show an **install icon in the
+address bar**; installed, it opens in its own window with the λ icon, like a normal app. No download button,
+no Electron, no SwiftUI (both tried and deleted; still in git history).
+
+**Done on branch `web-app` (not yet committed)**
+- Deleted `AlphabetMath - Desktop/` (Electron) and the `release/` line in `.gitignore`.
+  The SwiftUI shell (`AlphabetMath - Apple/`, branch `swiftui-shell`) was never committed — deleted.
+- λ icon moved to `brand/` (`icon-1024.png` + recipe `icon-source.html`); sizes 192/512/180 in
+  `AlphabetMath - App/public/icons/`.
+- `AlphabetMath - App/public/manifest.webmanifest` (name, λ icons, own window) — linked from `App/index.html`
+  with `theme-color` and the Apple touch icon.
+- `AlphabetMath - App/public/sw.js` — the offline helper: **internet first** (always the newest), **saved copy
+  when offline**. Switched on by `App/src/register-sw.js`, website build only.
+- Help / About: **Get Started removed**; the left side now ends paragraph → `v0.0.1`. The About row's subtitle
+  is **"Introduction & Contact"**.
+
+**Next**
+1. User: commit + push `web-app` in GitHub Desktop, then merge into `main` and push (rebuilds the site).
+2. User: on github.com delete the old Electron release (tag `v01`, `AlphabetMath.dmg`).
+3. Check the live site: install icon shows, the installed window opens, it opens offline after one visit.
+4. Own domain (`alphabetmath.app`), later. 5. The function-modeling tool — drafted in `interactives/`.
+
+---
+
+## 2026-11-14 → 18 — the Electron desktop app (retired 2026-12-05)
+
+**Direction (then):** AlphabetMath was going to be a **desktop app** (Electron, like VS Code). It looks and works
 exactly like the Mobile reader — no desktop-only design. Drafts (`explore/`, `interactives/`) stay
 outside the app; only finished pieces are ported into `zmath/`. People will download it from a
 download page on the website (later on our own domain, e.g. `alphabetmath.app`).
@@ -120,20 +146,21 @@ Remaining to-dos:
 
 ---
 
-## Folder map (updated 2026-11-14)
+## Folder map (updated 2026-12-05)
 ```
 ~/Projects/alphabetmath/  (project root — the only copy)
-├── AlphabetMath - Desktop/          ← ★ THE PRODUCT ★ Electron window (main.js, package.json)
-├── AlphabetMath - App/              ← Vite reader (thin; alive)
-│   ├── index.html                   ← minimal shell
-│   ├── src/main.jsx                 ← imports brain styles.css + main.jsx
+├── AlphabetMath - App/              ← Vite reader (thin) → the website = the installable web app
+│   ├── index.html                   ← minimal shell (+ manifest link)
+│   ├── public/                      ← manifest.webmanifest, icons/, sw.js (offline helper)
+│   ├── src/main.jsx                 ← imports brain styles.css + main.jsx (+ register-sw.js)
 │   └── vite.config.js               ← base:/alphabetmath/, fs.allow:['..']
-├── AlphabetMath - Mobile/           ← the reader the desktop app shows (localhost:5500)
+├── AlphabetMath - Mobile/           ← the no-build reader (localhost:5500)
 │   ├── index.html                   ← minimal shell + no-build loader
 │   ├── vendor/                      ← local React, ReactDOM, Babel (offline)
 │   ├── explore/                     ← design studies (+ index.html page list) — never in the app
 │   └── zmath/                       ← ★ THE BRAIN ★ (incl. styles.css entry)
 ├── interactives/                    ← playable lesson drafts — never in the app
+├── brand/                           ← λ app icon (icon-1024.png + icon-source.html recipe)
 ├── index.html                       ← studio page list (localhost:5501)
 ├── .github/workflows/deploy.yml     ← GitHub Pages publisher (runs on push to main)
 ├── CLAUDE.md · STATUS.md

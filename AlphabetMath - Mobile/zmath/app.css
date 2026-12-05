@@ -850,16 +850,8 @@ button.link-card { width: 100%; font: inherit; text-align: left; }
 .ai-name { font-family: var(--font-display); font-weight: 800; font-size: 3.4rem; line-height: 1.02; letter-spacing: -0.02em;
   color: #1f2328; margin: 0 0 20px; }
 .ai-tag { font-weight: 700; font-size: 1.6rem; line-height: 1.25; letter-spacing: -0.01em; color: #6b7080; margin: 0 0 20px; }
-.ai-desc { font-size: 1.05rem; line-height: 1.7; color: var(--wii-ink-2); margin: 0 0 32px; max-width: 34ch; }
-.ai-cta { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 380px; height: 58px;
-  border: 1px solid #e4e7ee; border-radius: 999px; cursor: pointer; text-decoration: none;
-  font: inherit; font-weight: 700; font-size: 1.1rem; color: #1f2328;
-  background: #fff; /* white button, dark text */
-  box-shadow: 0 8px 22px rgba(40,50,90,0.12), 0 1px 3px rgba(40,50,90,0.08);
-  transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
-.ai-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(40,50,90,0.16), 0 1px 3px rgba(40,50,90,0.08); }
-.ai-cta:active { transform: scale(0.98); }
-.ai-ver { margin-top: 22px; font-size: 0.85rem; letter-spacing: 0.02em; color: var(--wii-ink-2); }
+.ai-desc { font-size: 1.05rem; line-height: 1.7; color: var(--wii-ink-2); margin: 0 0 24px; max-width: 34ch; }
+.ai-ver { font-size: 0.85rem; letter-spacing: 0.02em; color: var(--wii-ink-2); }
 .about-card { background: #fff; border-radius: 26px; padding: 30px 26px 26px; text-align: center;
   border: 1px solid #eceef3; box-shadow: 0 10px 30px rgba(40,50,90,0.08); }
 .ab-name { font-family: var(--font-display); font-weight: 800; font-size: 2rem; line-height: 1.1; margin: 0 0 10px;
@@ -878,7 +870,7 @@ button.link-card { width: 100%; font: inherit; text-align: left; }
 .ab-row:hover { background: #fbfbfd; transform: translateY(-1px); }
 .ab-ic { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
   background: #f1efff; }
-.about-close:focus-visible, .ab-row:focus-visible, .ai-cta:focus-visible { outline: 3px solid #3d7be0; outline-offset: 3px; }
+.about-close:focus-visible, .ab-row:focus-visible { outline: 3px solid #3d7be0; outline-offset: 3px; }
 body.reduce-motion .about-pop { transition: none; }
 .card { background: var(--wii-panel-strong); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid var(--wii-edge); border-radius: var(--r-card); box-shadow: var(--shadow-wii), var(--glass-spec); padding: 26px; }

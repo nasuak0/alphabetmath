@@ -204,13 +204,7 @@ const GitHubMark = ({ size = 22 }) => (
   </svg>
 );
 const REPO_URL = 'https://github.com/nasuak0/alphabetmath';
-/* The desktop app serves this page at app://alphabetmath/ — Get Started closes the window there
-   (the desktop app can't usefully download itself). */
-const IN_DESKTOP_APP = typeof location !== 'undefined' && location.protocol === 'app:';
-// Always the newest release's file (the release asset must be named AlphabetMath.dmg).
-const DOWNLOAD_URL = 'https://github.com/nasuak0/alphabetmath/releases/latest/download/AlphabetMath.dmg';
-// Shown in Help / About. Keep in step with the GitHub Release tag (v0.0.1) and
-// "version" in AlphabetMath - Desktop/package.json.
+// Shown at the bottom left of Help / About. Raise it when a new version goes live.
 const APP_VERSION = '0.0.1';
 
 /* ---- MODAL (Zperiod element-modal) ---- */
@@ -253,8 +247,7 @@ function Modal({ entry, onClose }) {
   if (!e) return <div className="scrim" />;
 
   /* Help / About (About screen) — a wide white window with two sides (like Zperiod's intro):
-     LEFT  AlphabetMath, tagline, short paragraph, big "[⬇] Get Started" button, version
-           (button downloads the desktop app on the website; closes this window in the desktop app);
+     LEFT  AlphabetMath, tagline, short paragraph, version;
      RIGHT the creator card — name → role → info + contact panel.
      Always two sides, side by side; scaled down evenly on small screens (aboutScale above). */
   if (e.type === 'about') {
@@ -271,13 +264,6 @@ function Modal({ entry, onClose }) {
               <p className="ai-desc">I build small interactive things that make a piece of mathematics click.
                  Most of what lives here started as a question I couldn’t answer with a static picture,
                  so I made it move instead.</p>
-              {/* "[⬇] Get Started" everywhere: on the website it downloads the desktop app;
-                  in the desktop app it just closes this window. */}
-              {IN_DESKTOP_APP
-                ? <button type="button" className="ai-cta" onClick={onClose}>
-                    <Icon name="download" size={20} stroke="#1f2328" sw={2.2} />Get Started</button>
-                : <a className="ai-cta" href={DOWNLOAD_URL}>
-                    <Icon name="download" size={20} stroke="#1f2328" sw={2.2} />Get Started</a>}
               <div className="ai-ver">v{APP_VERSION}</div>
             </div>
             <div className="about-card">
@@ -460,4 +446,4 @@ function NoteReader({ entry, onClose }) {
 Object.assign(ZFIGURES, { parallelogram: ParallelogramFig });
 
 export { PixelLetter, Sidebar, Dock, Tile, Modal, ParallelogramFig, NoteBlock, NoteReader,
-         GitHubMark, IN_DESKTOP_APP, REPO_URL, DOWNLOAD_URL, APP_VERSION };
+         GitHubMark, REPO_URL, APP_VERSION };

@@ -19,3 +19,5 @@
    sibling folder is permitted by server.fs.allow in vite.config.js. */
 import "../../AlphabetMath - Mobile/zmath/styles.css";
 import "../../AlphabetMath - Mobile/zmath/main.jsx";
+// Website-only: the offline helper for the installable app (see public/sw.js).
+import "./register-sw.js";
