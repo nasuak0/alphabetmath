@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AlphabetMath — tab icon recipe</title>
+<!-- The browser-TAB icon (favicon). Same λ, colours and font as the app icon (icon-source.html),
+     but the white tile fills the whole square and the λ fills 70% of it, so it reads bigger in a
+     tiny tab. The app/install icon (icon-1024.png and App/public/icons/icon-*.png) is NOT this file.
+
+     To redraw: serve the project root (e.g. the "project" server, localhost:5501), open
+     /brand/favicon-source.html, right-click the 64×64 picture → Save Image As… →
+     AlphabetMath - App/public/icons/favicon.png -->
+<link rel="stylesheet" href="../AlphabetMath%20-%20Mobile/zmath/fonts/fonts.css">
+<style>
+  body { margin: 32px; font: 14px system-ui, sans-serif; color: #444; background: #fafafa; }
+  .row { display: flex; gap: 28px; align-items: flex-end; margin-top: 16px; }
+  .row img { display: block; }
+  .big { width: 192px; height: 192px; image-rendering: auto;
+         background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0/16px 16px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<b>Tab icon (favicon)</b> — right-click the small picture → Save Image As… → <code>favicon.png</code>
+<div class="row">
+  <div><img id="out" alt="favicon 64×64"><div>64×64 (save this)</div></div>
+  <div><img id="zoom" class="big" alt="zoomed"><div>zoomed ×3</div></div>
+</div>
+<script>
+const FONT = '"Baloo 2","Fredoka","Inter",sans-serif';  // λ falls through to Inter Bold, like the app icon
+const SIZE = 64;        // output pixels
+const TILE = 1.0;       // white tile fills the whole square (app icon: 0.80)
+const LAMBDA = 0.70;    // λ height as a share of the square (app icon: 0.48)
+const NUDGE = 0.039;    // λ sits slightly right of centre, same as the app icon
+
+// A CSS-style linear-gradient(deg) over a box, for the canvas.
+function cssGrad(ctx, x, y, w, h, deg, stops) {
+  const a = deg * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a);
+  const len = Math.abs(w * dx) + Math.abs(h * dy), cx = x + w / 2, cy = y + h / 2;
+  const g = ctx.createLinearGradient(cx - dx * len / 2, cy - dy * len / 2, cx + dx * len / 2, cy + dy * len / 2);
+  stops.forEach(([o, c]) => g.addColorStop(o, c));
+  return g;
+}
+
+async function draw() {
+  await document.fonts.load(`700 200px ${FONT}`, 'λ');
+  const c = document.createElement('canvas'); c.width = c.height = SIZE;
+  const ctx = c.getContext('2d');
+  // White tile (same corner shape and soft white gradient as the app icon)
+  const t = SIZE * TILE, o = (SIZE - t) / 2;
+  ctx.beginPath(); ctx.roundRect(o, o, t, t, t * 185 / 824);
+  ctx.fillStyle = cssGrad(ctx, o, o, t, t, 160, [[0, '#ffffff'], [1, '#f4f6fb']]); ctx.fill();
+  // λ sized so its height is LAMBDA of the square
+  ctx.font = `700 ${SIZE}px ${FONT}`;
+  const m = ctx.measureText('λ');
+  const fs = SIZE * (SIZE * LAMBDA) / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
+  ctx.font = `700 ${fs}px ${FONT}`;
+  const m2 = ctx.measureText('λ');
+  const w = m2.actualBoundingBoxLeft + m2.actualBoundingBoxRight;
+  const h = m2.actualBoundingBoxAscent + m2.actualBoundingBoxDescent;
+  const bx = SIZE / 2 - w / 2 + t * NUDGE, by = SIZE / 2 - h / 2;
+  // Purple → teal, spread over the letter's text box like the app icon's CSS
+  ctx.fillStyle = cssGrad(ctx, bx + w / 2 - m2.width / 2, by + h / 2 - fs / 2, m2.width, fs, 145,
+    [[0, '#6a3bd0'], [0.38, '#4f5fe0'], [0.66, '#2f8ee0'], [1, '#19c3c0']]);
+  ctx.fillText('λ', bx + m2.actualBoundingBoxLeft, by + m2.actualBoundingBoxAscent);
+  const url = c.toDataURL('image/png');
+  document.getElementById('out').src = url;
+  document.getElementById('zoom').src = url;
+}
+draw();
+</script>
+</body>
+</html>
