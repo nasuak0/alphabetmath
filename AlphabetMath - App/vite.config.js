@@ -10,6 +10,11 @@ export default defineConfig({
   plugins: [react()],
   base: '/alphabetmath/',
 
+  // The brain imports "react", but React is installed here, not in the brain's
+  // folder. This makes Vite always use this app's copy. Without it, Vite 8
+  // cannot find React and the build fails.
+  resolve: { dedupe: ['react', 'react-dom'] },
+
   // The shared source ("the brain") lives in the sibling folder
   // "AlphabetMath - Mobile/zmath/", one level ABOVE this app. By default Vite's
   // dev server only serves files inside this app's own root, so it would refuse
