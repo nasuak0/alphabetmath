@@ -33,7 +33,9 @@ function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return ((n >> 16) & 25
 function artSvg(topicId, kind, onHome) {
   const extra = topicId === 'geometry' ? GEO_BOLD : '';
   const ownTile = (kind === 'tileArt' || kind === 'libArt') && ZMATH_COMPOSED[topicId][kind];
-  const view = (ownTile && ((onHome && ZMATH_COMPOSED[topicId].homeArtView) || ZMATH_COMPOSED[topicId].tileArtView)) || ZMATH_COMPOSED[topicId].ghostView || '0 0 200 200';
+  const view = (ownTile && ((onHome && ZMATH_COMPOSED[topicId].homeArtView) || ZMATH_COMPOSED[topicId].tileArtView)) ||
+    /* ghostView moves only the faded background, never the tile or cartridge itself */
+    ((kind === 'tileArt' || kind === 'libArt') && ZMATH_COMPOSED[topicId].ghostView) || '0 0 200 200';
   /* let the big outer squares run on to the tray's edge instead of stopping at the svg box */
   const spill = ownTile ? 'overflow:visible;' : '';
   return '<svg viewBox="' + view + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"' +
