@@ -286,7 +286,7 @@ function growTopics(cw, ch) {
 }
 export function TopicsTray({ onOpen, fit }) {
   const poster = fit === 'poster';
-  const [sel, setSel] = uS(ZMATH_TOPICS[0].id); /* boot ringed on the Algebra tile (Lab arrival rhythm) */
+  const [sel, setSel] = uS('numberth'); /* boot ringed on the Number Theory tile */
   const stageRef = uR(null);
   const scrRef = uR(null);
   const { scale, cw, ch } = useFit(stageRef, poster);

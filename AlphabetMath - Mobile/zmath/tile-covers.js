@@ -4,7 +4,7 @@
    Registry keys = app topic ids (data.js). Each entry: tile art + cartridge art. */
 export const ZMATH_COMPOSED = {
   algebra:  { tile: '#alg-rc2-tile-composed',   cart: '#alg-rc2-cart-composed',  art: '#alg-rc2-cover' },
-  geometry: { tile: '#geo-tile-composed',        cart: '#geo-cart-composed',      art: '#geo-cart-cover', tileArt: '#geo-cover-tz', tileArtView: '-58 -68 316 316', homeArtView: '-50 -64 300 300', ghostTurn: -8, labArtView: '-61 -61 322 322' },
+  geometry: { tile: '#geo-tile-composed',        cart: '#geo-cart-composed',      art: '#geo-cart-cover', tileArt: '#geo-cover-tz', tileArtView: '-58 -68 316 316', homeArtView: '-50 -76 300 300', ghostTurn: -8, labArtView: '-61 -61 322 322' },
   calculus: { tile: '#cal-tile-composed',        cart: '#cal-cart-composed',      art: '#cal-cover', ghostView: '0 14 200 200' },
   linalg:   { tile: '#la-spiral-tile-composed',  cart: '#la-spiral-cart-composed', art: '#la-spiral-cover' },
   numberth: { tile: '#nt-tile-composed',         cart: '#nt-cart-composed',       art: '#nt-cover' },
