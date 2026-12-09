@@ -29,14 +29,14 @@ const LAB_ART = {
    defs injected globally on import). Selected cart uses the cart-composed def
    (words baked in); minis + ghosts use the wordless art def underneath it. */
 const COMPOSED_ART_ONLY = {
-  algebra: '#alg-rc2-cover', geometry: '#geo-cart-cover', calculus: '#cal-cover',
+  algebra: '#alg-rc2-cover', geometry: '#geo-cart-wide', calculus: '#cal-cover',
   linalg: '#la-spiral-cover', numberth: '#nt-cover', prob: '#prob-cover',
   analysis: '#an-cover', logic: '#lg-cover',
 };
 
-/* geometry's composed art reads stroke vars; the selected cart bolds them
-   (same override the study's geo-cart-composed def carried). */
-const GEO_BOLD = '--gs:rgba(224,112,42,0.9);--gst:rgba(232,130,62,0.82);--gw:2.6;';
+/* Geometry's cartridge art, without its words. It is sized to fit the Lab's tighter
+   crop as it is, so its squares stay true squares. */
+const GEO_FIT = '<use href="#geo-cart-wide"></use>';
 
 /* rail geometry — study-exact */
 const RAIL = { sm: 96, bg: 196, gap: 14 };
@@ -51,24 +51,26 @@ function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const LA_SPIN = 'rotate(-55 100 100)';
 function cartCoverSvg(p) {
   /* selected cartridge: composed cart def — art + "INTERACTIVE DEMO / title" baked in */
-  const style = p.topic === 'geometry' ? ' style="' + GEO_BOLD + '"' : '';
   return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-    '<use href="' + ZMATH_COMPOSED[p.topic].cart + '"' + style + '></use></svg>';
+    (p.topic === 'geometry' ? GEO_FIT + '<use href="#geo-cart-words"></use>'
+      : '<use href="' + ZMATH_COMPOSED[p.topic].cart + '"></use>') + '</svg>';
 }
 function miniCoverSvg(p) {
   /* unselected cartridge: cropped composed art, no words */
   const art = LAB_ART[p.topic];
-  const extra = p.topic === 'geometry' ? GEO_BOLD : '';
   const tf = p.topic === 'linalg' ? ' transform="' + LA_SPIN + '"' : '';
-  return '<svg viewBox="14 14 172 172" preserveAspectRatio="xMidYMid slice" aria-hidden="true"' +
-    ' style="' + extra + 'color:rgb(' + hex2rgb(art.ink) + ')"><use href="' + COMPOSED_ART_ONLY[p.topic] + '"' + tf + '></use></svg>';
+  const view = p.topic === 'geometry' ? '0 0 200 200' : '14 14 172 172';
+  return '<svg viewBox="' + view + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"' +
+    ' style="color:rgb(' + hex2rgb(art.ink) + ')">' +
+    (p.topic === 'geometry' ? GEO_FIT : '<use href="' + COMPOSED_ART_ONLY[p.topic] + '"' + tf + '></use>') + '</svg>';
 }
 function ghostSvg(p) {
-  /* ghost = same composed art as the cartridge, all topics (geometry included);
-     geometry's dotted circles get a visibility boost here only */
+  /* ghost = same composed art as the cartridge, except where the topic has its own
+     tile drawing (geometry's pinwheel), so it matches the Home and Library ghosts */
   const tf = p.topic === 'linalg' ? ' transform="' + LA_SPIN + '"' : '';
-  const style = p.topic === 'geometry' ? ' style="' + GEO_BOLD + '--gdot1:rgba(224,112,42,0.72);--gdot2:rgba(224,112,42,0.65);"' : '';
-  return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"' + style + '><use href="' + COMPOSED_ART_ONLY[p.topic] + '"' + tf + '></use></svg>';
+  /* labArtView = optional viewBox for this ghost; a bigger box draws it smaller */
+  const view = ZMATH_COMPOSED[p.topic].labArtView || '0 0 200 200';
+  return '<svg viewBox="' + view + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="' + (ZMATH_COMPOSED[p.topic].tileArt || COMPOSED_ART_ONLY[p.topic]) + '"' + tf + '></use></svg>';
 }
 
 /* rail column offset so the selected cartridge sits at mid-screen */

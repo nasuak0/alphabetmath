@@ -290,12 +290,17 @@ function Modal({ entry, onClose }) {
   const isProj = e.type === 'project';
   const data = e.data;
   const topic = isProj ? ZMATH_TByID[data.topic] : data;
+  /* a topic with its own tile drawing (geometry) shows all of it, fitted to the cover,
+     in its topic pop-up and in its cartridges' pop-ups alike */
+  const tileArt = ZMATH_COMPOSED[topic.id].tileArt;
   return (
     <div className={'scrim' + (open ? ' open' : '')} onClick={onClose}>
       <div className={'modal' + (shake ? ' shake' : '')} onClick={ev => ev.stopPropagation()} style={grad(topic)}>
         <div className="modal-cover">
           <div className="mc-grad" />
-          <svg className="tile-cover" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href={ZMATH_COMPOSED[topic.id].art} /></svg>
+          {tileArt
+            ? <svg className="tile-cover" style={{ width: '100%', height: '100%' }} viewBox="0 24 200 152" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href={tileArt} /></svg>
+            : <svg className="tile-cover" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href={ZMATH_COMPOSED[topic.id].art} /></svg>}
           <div className="modal-glyph" style={badgeGrad(topic)}><span>{topic.sym}</span></div>
           <button className="modal-close" onClick={onClose}><Icon name="x" size={18} sw={2.2} /></button>
         </div>

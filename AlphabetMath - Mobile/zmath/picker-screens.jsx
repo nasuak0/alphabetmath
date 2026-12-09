@@ -23,12 +23,23 @@ const PICKER_ART = {
 const GEO_BOLD = '--gs:rgba(224,112,42,0.9);--gst:rgba(232,130,62,0.82);--gw:2.6;';
 function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255); }
 /* composed art svg — kind: 'tile' (TOPIC 0X + name baked), 'cart' (INTERACTIVE
-   DEMO + title baked), 'art' (wordless, for ghosts) */
-function artSvg(topicId, kind) {
+   DEMO + title baked), 'tileArt' (wordless, for ghosts: the TILE's drawing where it
+   differs from the cartridge's, otherwise falls back to 'art').
+   tileArtView = optional viewBox for that ghost; a bigger 2nd number moves it up.
+   libArt = optional different drawing for the Library ghost only.
+   homeArtView = optional viewBox for the Home ghost only; a bigger box draws it smaller
+   ghostView = optional viewBox for a topic's Home and Library ghost when it has no tile drawing of its own; a bigger 2nd number moves it up
+   ghostTurn = optional turn in degrees for the Home and Library ghosts (minus = counter-clockwise) */
+function artSvg(topicId, kind, onHome) {
   const extra = topicId === 'geometry' ? GEO_BOLD : '';
-  return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"' +
-    ' style="' + extra + 'color:rgb(' + hex2rgb(PICKER_ART[topicId].ink) + ')">' +
-    '<use href="' + ZMATH_COMPOSED[topicId][kind] + '"></use></svg>';
+  const ownTile = (kind === 'tileArt' || kind === 'libArt') && ZMATH_COMPOSED[topicId][kind];
+  const view = (ownTile && ((onHome && ZMATH_COMPOSED[topicId].homeArtView) || ZMATH_COMPOSED[topicId].tileArtView)) || ZMATH_COMPOSED[topicId].ghostView || '0 0 200 200';
+  /* let the big outer squares run on to the tray's edge instead of stopping at the svg box */
+  const spill = ownTile ? 'overflow:visible;' : '';
+  return '<svg viewBox="' + view + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"' +
+    ' style="' + extra + spill + 'color:rgb(' + hex2rgb(PICKER_ART[topicId].ink) + ')">' +
+    '<use href="' + (ZMATH_COMPOSED[topicId][kind] || ZMATH_COMPOSED[topicId].art) + '"' +
+    (ownTile && ZMATH_COMPOSED[topicId].ghostTurn ? ' transform="rotate(' + ZMATH_COMPOSED[topicId].ghostTurn + ' 100 100)"' : '') + '></use></svg>';
 }
 function clampN(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
@@ -236,7 +247,7 @@ export function HomeTray({ onOpen, fit }) {
              data-screenfit={poster ? 'poster' : 'stretch'}
              style={{ '--grow': g, '--vsh': vsh, transform: 'scale(' + scale + ')', width: cw + 'px', height: ch + 'px' }}>
           <div className="hwrap">
-            {ghostTopic && <div className="ghost gtop" key={ghostTopic} dangerouslySetInnerHTML={{ __html: artSvg(ghostTopic, 'art') }}></div>}
+            {ghostTopic && <div className="ghost gtop" key={ghostTopic} dangerouslySetInnerHTML={{ __html: artSvg(ghostTopic, 'tileArt', true) }}></div>}
             <div className="hshelf topics on">
               <div className="hhead"><span className="spill">Field <b>{ZMATH_TByID[last.topic].name}</b></span></div>
               <div className="hrail"><div className="hrow" style={{ gap: gap + 'px', transform: 'translateX(' + tShift.toFixed(1) + 'px)' }}>
@@ -301,7 +312,7 @@ export function TopicsTray({ onOpen, fit }) {
         <div className="scr" ref={scrRef} data-screen-label="Topics — grid tray" data-layout="topics" data-ghost="bold"
              data-screenfit={poster ? 'poster' : 'stretch'}
              style={{ '--grow': poster ? 1 : growTopics(cw, ch), transform: 'scale(' + scale + ')', width: cw + 'px', height: ch + 'px' }}>
-          {sel && <div className="ghost" key={sel} dangerouslySetInnerHTML={{ __html: artSvg(sel, 'art') }}></div>}
+          {sel && <div className="ghost" key={sel} dangerouslySetInnerHTML={{ __html: artSvg(sel, ZMATH_COMPOSED[sel].libArt ? 'libArt' : 'tileArt') }}></div>}
           <div className="tgrid">
             {ZMATH_TOPICS.map((t) => (
               <FlatTile key={t.id} t={t} art={artSvg(t.id, 'tile')} sel={sel === t.id}
