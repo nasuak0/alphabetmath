@@ -21,7 +21,7 @@ const LAB_ART = {
   algebra:  { ink: '#b51f57', deep: '110,20,55',  label: '#b51f57', eyebrow: 'rgba(181,31,87,0.62)' },
   linalg:   { ink: '#2a3db0', deep: '25,38,120',  label: '#2a3db0', eyebrow: 'rgba(42,61,176,0.62)' },
   numberth: { ink: '#0e7d64', deep: '8,95,75',    label: '#0e8268', eyebrow: 'rgba(14,130,104,0.62)' },
-  calculus: { ink: '#e38d0a', deep: '180,110,5',  label: '#e38d0a', eyebrow: '#e38d0a' },
+  calculus: { ink: '#dd9a00', deep: '180,110,5',  label: '#dd9a00', eyebrow: '#dd9a00' },
   prob:     { ink: '#5e2ba6', deep: '74,30,120',  label: '#5e2ba6', eyebrow: 'rgba(94,43,166,0.62)' },
   analysis: { ink: '#c4441f', deep: '150,45,18',  label: '#c4441f', eyebrow: 'rgba(196,68,31,0.62)' },
 };
