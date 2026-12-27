@@ -1207,7 +1207,8 @@ export const FRAME_DARKER = { ...CLEAN.soft, c1: "#f9c33c", c2: "#f39c12" };
 /* "I want calc to be a more darker frame, pick a shade of yellow that will match its counterpart" (user, 2026-12-27), then "I want a golden amber honey color": nearly as strong against white as the other
    tiles' frames; #f0b208 to #dd8c00 starts to look brown, #fcae14 to #e27d00 is too close to Geometry's orange. On the website (data.js), so the draft pages that read the website's colors have it too */
 export const FRAME_DEEP = { ...CLEAN.soft, c1: "#ffb722", c2: "#ea8600" };
-/* "It looks orange, I want it to look yellow" (user, 2026-12-27), about FRAME_DEEP: the frame, the hill line and the words in a true golden yellow. On the website since then */
+/* "It looks orange, I want it to look yellow" (user, 2026-12-27), about FRAME_DEEP: the frame, the hill line and the words in a true golden yellow.
+   Passed over: "go back to this shade of yellow", with a picture of CLEAN.soft (frame, words) and PAIR.ink (hill line), which are on the website again */
 export const FRAME_YELLOW = { ...CLEAN.soft, c1: "#ffc800", c2: "#eeac00", line: ["#fdc21c", "#eba800"], words: "#dd9a00" };
 export const cleanTile = (art, { line, mid, tint }) => art.replaceAll(YELLOW.mid, mid).replaceAll(YELLOW.line, line).replaceAll(YELLOW.tint, tint);
 export const cleanWords = (cover, { words }, glow = "#fff") => cover.replaceAll("#b0730f", words).replaceAll("rgba(176,115,15,0.62)", words).replaceAll("#fff\"", `${glow}"`); // glow = the soft edge around the words: the color of what is behind them
