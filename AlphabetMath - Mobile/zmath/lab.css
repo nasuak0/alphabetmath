@@ -39,7 +39,7 @@
 /* yellow is a light color, so faded like the others it nearly disappears: the Calculus ghost gets
    its own amber honey yellows (only here, never on the tile or cartridge), no fill, and less fading */
 .lab-spot .ghost[data-topic="calculus"] { --cal-big: #f4a91a; --cal-top: #f6b638; --cal-low: #f8c356; --cal-fill: none; }
-.lab-spot .scr[data-ghost="bold"] .ghost[data-topic="calculus"] { opacity: 0.23; }
+.lab-spot .scr[data-ghost="bold"] .ghost[data-topic="calculus"] { opacity: 0.42; }
 .lab-spot .ghost svg { width: 100%; height: 100%; display: block; animation: labGhostIn 0.55s var(--ease-smooth); }
 @keyframes labGhostIn { from { opacity: 0; transform: scale(1.015); } }
 
