@@ -13,7 +13,7 @@
    the APP's topic ids (study said "numtheory"; the app says "numberth"). */
 [data-tilemat="flat-composed"] .tile[data-topic="algebra"]  { --frame-deep: 110,20,55; }
 [data-tilemat="flat-composed"] .tile[data-topic="geometry"] { --frame-deep: 150,60,12; }
-[data-tilemat="flat-composed"] .tile[data-topic="calculus"] { --frame-deep: 140,90,10; }
+[data-tilemat="flat-composed"] .tile[data-topic="calculus"] { --frame-deep: 180,110,5; }
 [data-tilemat="flat-composed"] .tile[data-topic="linalg"]   { --frame-deep: 25,38,120; }
 [data-tilemat="flat-composed"] .tile[data-topic="numberth"] { --frame-deep: 8,95,75; }
 [data-tilemat="flat-composed"] .tile[data-topic="prob"]     { --frame-deep: 74,30,120; }
