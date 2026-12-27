@@ -54,7 +54,7 @@
    Its left side fades in, so the waves don't start with a hard cut in the middle of the tray */
 .lab-spot .scr:is([data-layout="home"], [data-layout="topics"]) .ghost[data-topic="calculus"] {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%); mask-image: linear-gradient(90deg, transparent, #000 20%); }
-.lab-spot .scr[data-layout="home"][data-ghost="bold"] .ghost[data-topic="calculus"] { left: 24%; right: auto; width: 100%; top: 0; bottom: 0; opacity: 0.36; }
+.lab-spot .scr[data-layout="home"][data-ghost="bold"] .ghost[data-topic="calculus"] { left: 24%; right: auto; width: 100%; top: 0; bottom: 0; opacity: 0.22; }
 
 /* ---- TOPICS: 4×2 grid of topic tiles, Lab DNA ---- */
 /* --grow (set on .scr) spends the stretched canvas on the fixed grid: columns,
@@ -78,7 +78,7 @@
 /* ghost: selected topic's art, big + center-right, behind the grid */
 .lab-spot .scr[data-layout="topics"] .ghost { left: 30%; right: -8%; top: -4%; bottom: -6%; width: auto; height: auto; aspect-ratio: auto; }
 .lab-spot .scr[data-layout="topics"][data-ghost="bold"] .ghost { opacity: 0.2; }
-.lab-spot .scr[data-layout="topics"][data-ghost="bold"] .ghost[data-topic="calculus"] { left: 24%; right: -24%; top: 0; bottom: 0; opacity: 0.36; }
+.lab-spot .scr[data-layout="topics"][data-ghost="bold"] .ghost[data-topic="calculus"] { left: 24%; right: -24%; top: 0; bottom: 0; opacity: 0.22; }
 
 /* ============================================================
    POSTER FIT — the Design Lab study's own numbers, verbatim
