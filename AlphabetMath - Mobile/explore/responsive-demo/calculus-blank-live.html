@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: empty tile, website colors</title>
+<!-- Draft: "make me an empty calc design from our original demo as it is now live on the website" (user, 2026-12-27): the live Calculus tile with its own frame
+     colors, corner label and words, and only the wave taken out. The live tile has no grid, so there is none here. Nothing here changes the app or the demo.
+     The golden amber one is calculus-blank.html. Colors: data.js (grad) and picker-screens.jsx (deep). -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: auto; gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 74) / 218, (innerHeight - 80) / 154, 5)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const LIVE = { c1: "#ffce4d", c2: "#e0962a", deep: "140,90,10" };
+  const tile = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!tile.includes(own)) throw new Error("the tile's drawing was not found");
+  document.getElementById("row").innerHTML = `
+    <div><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${LIVE.c1};--c2:${LIVE.c2};--deep:${LIVE.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Empty Calculus tile">${tile.replace(own, "")}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`;
+</script>
+</body>
+</html>

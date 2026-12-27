@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: the derivative as a gnomon</title>
+<!-- Draft: "geometric interpretation of the derivative using the gnomon" (user, 2026-12-27): a square that grows by a small step, with a big step
+     and a tiny one on the math grid, and in the tile. Nothing here changes the app or the demo. Drawing: derivativeGnomon in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+  .graph { display: block; width: calc(218px * var(--k, 1.6)); background: #fff; border-radius: 16px; }
+  .row { align-items: center; gap: 16px 40px; }
+  .wide { grid-column: 1 / -1; justify-self: center; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* both as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 74) / (218 * 2), (innerHeight - 132) / 394, 3)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { derivativeGnomon, AMBER } = await import("./calculus-board.js?v=" + Date.now());
+  const tile = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!tile.includes(own) || !tile.includes("#b0730f") || !tile.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = tile.replaceAll("#b0730f", AMBER.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${AMBER.ink}" fill-opacity="0.62"`);
+  /* the math grid: a square of side x = 4 that grows by the step d; every number below is worked out from x and d */
+  const x = 4, U = 84, X = (i) => 56 + i * U, Y = (j) => 34 + (5 - j) * U;
+  const label = (px, py, words, color = "#6b625c", size = 17, more = "") => `<text x="${px}" y="${py}" text-anchor="middle" style="font:700 ${size}px var(--font-ui)" fill="${color}" ${more}>${words}</text>`;
+  const box = (x0, y0, x1, y1, fill, name) => `<rect data-piece="${name}" x="${X(x0)}" y="${Y(y1)}" width="${(x1 - x0) * U}" height="${(y1 - y0) * U}" fill="${fill}" stroke="#fff" stroke-width="3"/>`;
+  function graph(d, name) {
+    let art = "", far = x + d;
+    for (let k = 0; k <= 5; k++) art += `<path d="M${X(k)} ${Y(5)} V${Y(0)} M${X(0)} ${Y(k)} H${X(5)}" stroke="#d9dbe6" stroke-width="1.5" fill="none"/>` + label(X(k), Y(0) + 26, k) + (k ? label(X(0) - 20, Y(k) + 6, k) : "");
+    art += box(0, 0, x, x, "#fdeecb", "square") + box(0, x, x, far, "#f6b93c", "top") + box(x, 0, far, x, "#f6b93c", "side") + box(x, x, far, far, "#d23c36", "corner");
+    art += `<path d="M${X(0)} ${Y(5)} V${Y(0)} H${X(5)}" stroke="#6b625c" stroke-width="2" fill="none"/>` + label(X(2), Y(2) + 2, "x² = 16", "#8a5200", 30) + label(X(2), Y(2) + 30, "the square, x = 4", "#8a5200", 17);
+    if (d === 1) {
+      const side = `transform="rotate(90 ${X(4.5)} ${Y(2)})"`;
+      art += label(X(2), Y(4.5) + 7, "x · dx = 4", "#5d3700", 21) + label(X(4.5), Y(2) + 7, "x · dx = 4", "#5d3700", 21, side) + label(X(4.5), Y(4.5) - 1, "dx²", "#fff", 19) + label(X(4.5), Y(4.5) + 20, "= 1", "#fff", 19);
+    }
+    const gain = 2 * x * d + d * d, sum = d === 1 ? "4 + 4 + 1 = 9" : "1 + 1 + 1/16 = 2 1/16";
+    return `<div><h2>${name}</h2><svg class="graph" viewBox="0 0 500 548" role="img" aria-label="${name}">${art}${label(250, 512, `Growth: ${sum}`, "#2c2420", 20)}${label(250, 538, `Growth ÷ dx = ${gain / d}`, "#d23c36", 20)}</svg></div>`;
+  }
+  document.getElementById("row").innerHTML = graph(1, "1 · A big step, dx = 1") + graph(0.25, "2 · A tiny step, dx = 1/4") + `
+    <div class="wide"><h2>3 · In the Calculus tile</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${AMBER.c1};--c2:${AMBER.c2};--deep:${AMBER.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile with a growing square, its last L filled in">${words.replace(own, derivativeGnomon(AMBER))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`;
+</script>
+</body>
+</html>

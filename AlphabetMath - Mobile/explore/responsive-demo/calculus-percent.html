@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: percent angles</title>
+<!-- Draft: "trig angles are just percentage of growth, I kinda want a similar idea here" (user, 2026-12-27): a straight gnomon with lines at even
+     percents, on the math grid and in the tile. Nothing here changes the app or the demo. Drawing: percentGnomon in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+  .graph { display: block; width: calc(218px * var(--k, 1.6)); background: #fff; border-radius: 16px; }
+  .row { align-items: center; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* both as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 74) / (218 * 2), (innerHeight - 90) / 154, 5)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { percentGnomon, AMBER } = await import("./calculus-board.js?v=" + Date.now());
+  const tile = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!tile.includes(own) || !tile.includes("#b0730f") || !tile.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = tile.replaceAll("#b0730f", AMBER.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${AMBER.ink}" fill-opacity="0.62"`);
+  /* the math grid: true squares, so the angles are the real ones */
+  const U = 104, X = (i) => 56 + i * U, Y = (j) => 40 + (4 - j) * U;
+  const label = (x, y, words, color = "#6b625c", size = 17, side = "middle") => `<text x="${x}" y="${y}" text-anchor="${side}" style="font:700 ${size}px var(--font-ui)" fill="${color}">${words}</text>`;
+  let art = "";
+  for (let k = 0; k <= 4; k++) art += `<path d="M${X(k)} ${Y(4)} V${Y(0)} M${X(0)} ${Y(k)} H${X(4)}" stroke="#d9dbe6" stroke-width="1.5" fill="none"/>` + label(X(k), Y(0) + 26, k) + (k ? label(X(0) - 20, Y(k) + 6, k) : "");
+  for (let k = 1; k <= 4; k++) art += `<path d="M${X(0)} ${Y(k)} H${X(k)} V${Y(0)}" fill="none" stroke="#2f8562" stroke-opacity="0.55" stroke-width="4" stroke-linejoin="round"/>`;
+  art += `<path d="M${X(0)} ${Y(4)} V${Y(0)} H${X(4)}" stroke="#6b625c" stroke-width="2" fill="none"/>`;
+  ["#7fb93f", "#c99a00", "#e8743b", "#d23c36"].forEach((color, n) => {
+    const k = n + 1, angle = Math.round(Math.atan(k / 4) * 180 / Math.PI);
+    art += `<path data-up="${k}" d="M${X(0)} ${Y(0)} L${X(4)} ${Y(k)}" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round"/>` +
+      label(X(4) + 16, Y(k) + 2, `${25 * k}%`, color, 24, "start") + label(X(4) + 16, Y(k) + 24, `${angle}°`, "#6b625c", 17, "start");
+    if (k === 2) for (let m = 1; m <= 4; m++) art += `<circle cx="${X(m)}" cy="${Y(m / 2)}" r="7" fill="${color}" stroke="#fff" stroke-width="2.5"/>`; /* half of every L's height */
+  });
+  document.getElementById("row").innerHTML = `
+    <div><h2>1 · On the math grid</h2><svg class="graph" viewBox="0 0 570 500" role="img" aria-label="A gnomon with lines at 25, 50, 75 and 100 percent">${art}</svg></div>
+    <div><h2>2 · In the Calculus tile</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${AMBER.c1};--c2:${AMBER.c2};--deep:${AMBER.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile with a gnomon and four percent lines">${words.replace(own, percentGnomon(AMBER))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`;
+</script>
+</body>
+</html>

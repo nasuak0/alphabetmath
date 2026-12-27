@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: a star made of strings</title>
+<!-- Draft: "what idea would match with the rest of our tile aesthetic" (user, 2026-12-27): string art, a curved star made only of straight strings between evenly
+     spaced pegs, leaning a little or upright, then (scroll down) all eight tiles together with each. Nothing here changes the app or the demo.
+     Drawing: STAR and stringStar in calculus-board.js. Colors of the others: data.js (grad) and picker-screens.jsx (deep). -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 16px 40px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  .next { display: grid; grid-template-columns: repeat(4, auto); gap: 10px 14px; justify-content: center; padding: 16px 20px 30px; }
+  .next h2 { margin-bottom: 4px; font-size: 14px; }
+  .next .title { grid-column: 1 / -1; font-size: 20px; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<div class="next" id="next"></div>
+<script type="module">
+  /* the big ones fill the window; the two rows below fit in one window too */
+  const row = document.getElementById("row"), next = document.getElementById("next");
+  const fit = () => {
+    const wide = document.documentElement.clientWidth - 84;
+    row.style.setProperty("--k", Math.max(0.8, Math.min(wide / (218 * 2), (innerHeight - 90) / 154, 3)));
+    next.style.setProperty("--k", Math.max(0.5, Math.min(wide / (218 * 4), (innerHeight - 130) / (154 * 2), 1.6)));
+  };
+
+  await import("../../zmath/tile-covers.js");
+  const { stringStar } = await import("./calculus-board.js?v=" + Date.now());
+  const cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>', LIVE = { c1: "#ffce4d", c2: "#e0962a", deep: "140,90,10" };
+  if (!cover.includes(own)) throw new Error("the tile's drawing was not found");
+  const words = (key) => cover.replace(own, stringStar(key));
+  const tile = (name, sym, { c1, c2, deep }, art) => `<div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${name}">${art}</svg></div></div><span class="psym"><span>${sym}</span></span></div></div></div></div>`;
+  const calculus = (name, key) => tile(name, "Ca", LIVE, words(key)), real = (id) => `<use href="#${id}-tile-composed"></use>`;
+  const looks = [["1 · Leaning a little", "lean"], ["2 · Straight up", "straight"]];
+  row.innerHTML = looks.map(([name, key]) => calculus(name, key)).join("");
+  next.innerHTML = looks.map(([, pick], k) => `<h2 class="title">All eight together, with number ${k + 1}</h2>` + [["Algebra", "Al", "#ff7a9c", "#c2326b", "110,20,55", "alg-rc2"], ["Geometry", "Ge", "#ffac5e", "#e0702a", "150,60,12", "geo"], null,
+    ["Linear Algebra", "La", "#5b8def", "#3147bc", "25,38,120", "la-spiral"], ["Number Theory", "Nt", "#2fd3b0", "#159c7e", "8,95,75", "nt"], ["Probability", "Pr", "#a06ee0", "#6a36b5", "74,30,120", "prob"], ["Analysis", "An", "#ff8e72", "#d8512f", "150,45,18", "an"], ["Logic", "Lo", "#f0686b", "#c23035", "140,30,36", "lg"]]
+    .map((t) => t ? tile(t[0], t[1], { c1: t[2], c2: t[3], deep: t[4] }, real(t[5])) : calculus("Calculus", pick)).join("")).join("");
+  fit(); addEventListener("resize", fit);
+</script>
+</body>
+</html>

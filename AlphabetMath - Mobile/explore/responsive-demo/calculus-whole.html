@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: the whole picture in the tile</title>
+<!-- Draft: "use this image but compress it to fit our tile frame" (user, 2026-12-27): the whole math grid picture squeezed into the tile, in its own
+     colors and in amber. Nothing here changes the app or the demo. Drawing: wholeBoard in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+  .graph { display: block; width: calc(218px * var(--k, 1.6)); background: #fff; border-radius: 16px; }
+  .row { align-items: center; gap: 16px 40px; }
+  .tall { grid-row: 1 / 3; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* both as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 74) / (218 * 2), (innerHeight - 136) / 308, 3)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { wholeBoard, SQUARES, DOUBLING, AMBER } = await import("./calculus-board.js?v=" + Date.now());
+  const cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own) || !cover.includes("#b0730f") || !cover.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = cover.replaceAll("#b0730f", AMBER.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${AMBER.ink}" fill-opacity="0.62"`);
+  const label = (px, py, words, color = "#6b625c", size = 17, side = "middle") => `<text x="${px}" y="${py}" text-anchor="${side}" style="font:700 ${size}px var(--font-ui)" fill="${color}">${words}</text>`;
+  /* the math grid: the whole photo faint, then its flat squares (linear) and the squares that double (exponential) */
+  const LINEAR = "#2f8562", EXPO = "#d23c36", U = 82, X = (i) => 56 + i * U, Y = (j) => 446 - j * U;
+  const path = ([n, a]) => `M${[[a, n], [n, n - a], [n - a, 0], [0, a]].map(([i, j]) => `${X(i)} ${Y(j)}`).join(" L")} Z`;
+  const line = (sq, color, width, more = "") => `<path data-boxes="${sq[1] ** 2 + (sq[0] - sq[1]) ** 2}" d="${path(sq)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" ${more}/>`;
+  let art = "";
+  for (let k = 0; k <= 5; k++) art += `<path d="M${X(k)} ${Y(5)} V${Y(0)} M${X(0)} ${Y(k)} H${X(5)}" stroke="#d9dbe6" stroke-width="1.5" fill="none"/>` + label(X(k), Y(0) + 26, k) + (k ? label(X(0) - 20, Y(k) + 6, k) : "");
+  const isDouble = ([n, a]) => DOUBLING.some(([m, b]) => m === n && b === a);
+  for (const sq of SQUARES) if (sq[1] && !isDouble(sq)) art += line(sq, "#b9b3ae", 2, 'stroke-dasharray="5 6"');
+  for (const sq of DOUBLING) if (sq[1]) art += `<path d="${path(sq)}" fill="${EXPO}" fill-opacity="0.1"/>`;
+  for (let n = 5; n >= 1; n--) art += line([n, 0], LINEAR, 4);
+  for (const sq of DOUBLING) if (sq[1]) art += line(sq, EXPO, 5);
+  const big = 'stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round"';
+  for (const [i, j, boxes] of [[0.76, 0.72, 1], [1.42, 1, 2], [1.76, 1.76, 4], [2.5, 2.9, 8], [3.7, 3.7, 16]]) art += label(X(i), Y(j) + 9, boxes, EXPO, 27).replace("<text ", `<text ${big} `);
+  art += label(256, 504, "Linear: flat squares, 1 step wider each time", LINEAR, 19) + label(256, 532, "Exponential: 1, 2, 4, 8, 16 boxes, doubling", EXPO, 19);
+
+  const tile = (name, say, draw) => `<div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${AMBER.c1};--c2:${AMBER.c2};--deep:${AMBER.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${say}">${words.replace(own, draw(AMBER))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`;
+  document.getElementById("row").innerHTML = `<div class="tall"><h2>Your picture</h2><svg class="graph" viewBox="0 0 500 548" role="img" aria-label="The peg board photo on a grid, with its flat squares in green and the squares that double in red">${art}</svg></div>` +
+    tile("1 · The picture's own colors", "Calculus tile with the whole picture in green and red", (m) => wholeBoard(m, { flat: LINEAR, tilt: EXPO, dots: "#c4bfba" })) +
+    tile("2 · In your amber", "Calculus tile with the whole picture in amber", (m) => wholeBoard(m));
+</script>
+</body>
+</html>

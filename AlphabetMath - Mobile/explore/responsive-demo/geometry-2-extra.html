@@ -16,7 +16,7 @@
   .name { font-weight: 700; font-size: 14px; white-space: nowrap; margin: 0 0 10px 2px; }
   .bare { display: block; width: 100%; aspect-ratio: 1; max-height: max(160px, calc(100vh - var(--k, 1.7) * 154px - 130px)); margin: 14px auto 0; }
   /* borrow the real tile's frame, without the tray around it */
-  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
   .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.7); --c1: #ffac5e; --c2: #e0702a; --deep: 150,60,12; }
 </style>
 </head>

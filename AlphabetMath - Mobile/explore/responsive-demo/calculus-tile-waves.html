@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile: different waves</title>
+<!-- Draft: "open up the calculus tile then draw different waves on it" (user, 2026-12-27): six waves on the live website's Calculus tile, in the style of the cartridge
+     with arrows. Nothing here changes the app or the demo. Drawings: TILE_WAVES and waveTile in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  .row { display: grid; grid-template-columns: repeat(3, auto); gap: 16px 20px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* all six fill the window */
+  const row = document.getElementById("row");
+  const fit = () => {
+    const wide = document.documentElement.clientWidth - 84;
+    row.style.setProperty("--k", Math.max(0.8, Math.min(wide / (218 * 3), (innerHeight - 130) / 308, 3)));
+  };
+
+  await import("../../zmath/tile-covers.js");
+  const { waveTile } = await import("./calculus-board.js?v=" + Date.now());
+  const cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>', LIVE = { c1: "#ffce4d", c2: "#e0962a", deep: "140,90,10" };
+  if (!cover.includes(own)) throw new Error("the tile's drawing was not found");
+  const words = (key) => cover.replace(own, waveTile(key));
+  const tile = (name, sym, { c1, c2, deep }, art) => `<div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${name}">${art}</svg></div></div><span class="psym"><span>${sym}</span></span></div></div></div></div>`;
+  const calculus = (name, key) => tile(name, "Ca", LIVE, words(key));
+  const looks = [["1 · Sine and cosine", "pair"], ["2 · Growing", "grow"], ["3 · Fading", "fade"], ["4 · Cooling down", "cool"], ["5 · Two mixed", "mix"], ["6 · Speeding up", "fast"]];
+  row.innerHTML = looks.map(([name, key]) => calculus(name, key)).join("");
+  fit(); addEventListener("resize", fit);
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: x-ray of a square</title>
+<!-- Draft: "read this article, try again" (user, 2026-12-27; betterexplained.com, calculus lesson 8): the slices that build a square, on the math
+     grid, straightened into bars, and in the tile. Nothing here changes the app or the demo. Drawing: xrayGnomon in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+  .graph { display: block; width: calc(218px * var(--k, 1.6)); background: #fff; border-radius: 16px; }
+  .row { align-items: center; gap: 16px 40px; }
+  .wide { grid-column: 1 / -1; justify-self: center; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* both as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 74) / (218 * 2), (innerHeight - 132) / 394, 3)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { xrayGnomon, slice, AMBER } = await import("./calculus-board.js?v=" + Date.now());
+  const tile = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!tile.includes(own) || !tile.includes("#b0730f") || !tile.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = tile.replaceAll("#b0730f", AMBER.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${AMBER.ink}" fill-opacity="0.62"`);
+  const N = 5, RED = "#d23c36", label = (px, py, words, color = "#6b625c", size = 17) => `<text x="${px}" y="${py}" text-anchor="middle" style="font:700 ${size}px var(--font-ui)" fill="${color}">${words}</text>`;
+  const shade = (k) => slice((k - 1) / (N - 1));
+  const card = (name, art, line1, line2) => `<div><h2>${name}</h2><svg class="graph" viewBox="0 0 500 548" role="img" aria-label="${name}">${art}${label(250, 512, line1, "#2c2420", 20)}${label(250, 538, line2, RED, 20)}</svg></div>`;
+
+  /* 1: the square, cut into its slices; every box is one square unit */
+  const U = 84, X = (i) => 56 + i * U, Y = (j) => 34 + (5 - j) * U;
+  const cell = (i, j, k) => `<rect data-slice="${k}" x="${X(i)}" y="${Y(j + 1)}" width="${U}" height="${U}" fill="${i === j ? RED : shade(k)}" stroke="#fff" stroke-width="1.5"/>`;
+  let square = "";
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) square += cell(i, j, Math.max(i, j) + 1);
+  for (let k = 1; k < N; k++) square += `<path d="M${X(0)} ${Y(k)} H${X(k)} V${Y(0)}" fill="none" stroke="#fff" stroke-width="7"/>`;
+  for (let k = 1; k <= N; k++) square += label(X(k - 0.5), Y(k - 0.5) + 9, `+${2 * k - 1}`, "#fff", 26);
+  square += `<path d="M${X(0)} ${Y(5)} V${Y(0)} H${X(5)}" stroke="#6b625c" stroke-width="2" fill="none"/>`;
+  for (let k = 0; k <= N; k++) square += label(X(k), Y(0) + 26, k) + (k ? label(X(0) - 20, Y(k) + 6, k) : "");
+
+  /* 2: the same slices, straightened: strip (x boxes), corner (1 box), strip (x boxes) */
+  const H = 46, BX = (k) => 62 + (k - 1) * 84, BY = (j) => 454 - j * H;
+  let bars = "";
+  for (let j = 1; j <= 9; j += 2) bars += `<path d="M56 ${BY(j)} H476" stroke="#d9dbe6" stroke-width="1.5"/>` + label(36, BY(j) + 6, j);
+  for (let k = 1; k <= N; k++) {
+    for (let j = 0; j < 2 * k - 1; j++) bars += `<rect data-bar="${k}" x="${BX(k)}" y="${BY(j + 1)}" width="72" height="${H}" fill="${j === k - 1 ? RED : shade(k)}" stroke="#fff" stroke-width="1.5"/>`;
+    bars += label(BX(k) + 36, 480, `x = ${k - 1}`);
+  }
+  bars += `<path d="M56 ${BY(9.3)} V${BY(0)} H476" stroke="#6b625c" stroke-width="2" fill="none"/>`;
+
+  document.getElementById("row").innerHTML = card("1 · Every slice of the square", square, "Each slice = x + x + 1", "1 + 3 + 5 + 7 + 9 = 25") + card("2 · The slices, straightened", bars, "1, 3, 5, 7, 9", "Up by 2 every time") + `
+    <div class="wide"><h2>3 · In the Calculus tile</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${AMBER.c1};--c2:${AMBER.c2};--deep:${AMBER.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile with a square built from five slices">${words.replace(own, xrayGnomon(AMBER))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`;
+</script>
+</body>
+</html>

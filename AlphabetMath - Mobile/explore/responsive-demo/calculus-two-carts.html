@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus cartridges: number 1 and sine and cosine</title>
+<!-- Draft: "show me cart version of number 1 and sine and cosine" (user, 2026-12-27): the two tiles of calculus-two-waves.html as cartridges, side by side, then (scroll down) each one
+     in a row with two other cartridges. Nothing here changes the app or the demo. Drawings: originalBlocks, pairTile, PAIR_SHADED and PAIR_CART in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 22px 34px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  .next { display: grid; grid-template-columns: repeat(3, auto); gap: 10px 16px; justify-content: center; padding: 16px 20px 30px; }
+  .next h2 { margin-bottom: 4px; font-size: 14px; }
+  .next .title { grid-column: 1 / -1; font-size: 20px; }
+  /* borrow the real cartridge's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 312px; height: 160px; cursor: default; zoom: var(--k, 1.6); }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<div class="next" id="next"></div>
+<script type="module">
+  const row = document.getElementById("row"), next = document.getElementById("next");
+  const fit = () => {
+    const wide = document.documentElement.clientWidth - 78;
+    row.style.setProperty("--k", Math.max(0.7, Math.min(wide / (312 * 2), (innerHeight - 130) / 160, 3)));
+    next.style.setProperty("--k", Math.max(0.5, Math.min(wide / (312 * 3), (innerHeight - 160) / 320, 1.6)));
+  };
+
+  await import("../../zmath/tile-covers.js");
+  const { CLEAN, FRAME_DARKER, ORIGINAL, PAIR_CART, PAIR_SHADED, cleanWords, originalBlocks, pairTile, WEBSITE_WAVES } = await import("./calculus-board.js?v=" + Date.now());
+  const color = CLEAN.soft, cover = document.getElementById("cal-cart-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own)) throw new Error("the cartridge's drawing was not found");
+  const cart = (name, sym, { c1, c2, deep }, art) => `<div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${name}">${art}</svg></div></div><span class="psym"><span>${sym}</span></span></div></div></div></div>`;
+  const waves = WEBSITE_WAVES, draw = (art) => cleanWords(cover, color).replace(own, art); // waves = the website's own
+  const looks = [["Number 1", draw(originalBlocks(waves, ORIGINAL.same))], ["Sine and cosine", draw(pairTile("blocks", color, { ...PAIR_SHADED.cosine, ...PAIR_CART }))]];
+  row.innerHTML = looks.map(([name, art]) => cart(name, "Ca", FRAME_DARKER, art)).join("");
+  next.innerHTML = `<h2 class="title">In a row with your other cartridges</h2>` + looks.map(([name, art]) => cart("Geometry", "Ge", { c1: "#ffac5e", c2: "#e0702a", deep: "150,60,12" }, `<use href="#geo-cart-composed"></use>`) +
+    cart(name, "Ca", FRAME_DARKER, art) + cart("Linear Algebra", "La", { c1: "#5b8def", c2: "#3147bc", deep: "25,38,120" }, `<use href="#la-spiral-cart-composed"></use>`)).join("");
+  fit(); addEventListener("resize", fit);
+</script>
+</body>
+</html>

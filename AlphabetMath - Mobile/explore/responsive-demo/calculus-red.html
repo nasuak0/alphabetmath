@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: gnomon with the red</title>
+<!-- Draft: "now can you add the red here" (user, 2026-12-27): the three red tilted shapes of their picture on top of the even gnomon, two ways.
+     Nothing here changes the app or the demo. Drawing: evenRed in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* both as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 74) / (218 * 2), (innerHeight - 90) / 154, 5)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { evenRed, AMBER } = await import("./calculus-board.js?v=" + Date.now());
+  const tile = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!tile.includes(own) || !tile.includes("#b0730f") || !tile.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = tile.replaceAll("#b0730f", AMBER.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${AMBER.ink}" fill-opacity="0.62"`);
+  document.getElementById("row").innerHTML = [["1 · Five L shapes", (m) => evenRed(m, 6)], ["2 · The frame is the blue square", (m) => evenRed(m, 5)]].map(([name, draw]) => `
+    <div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${AMBER.c1};--c2:${AMBER.c2};--deep:${AMBER.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile with a gnomon, ${name}">${words.replace(own, draw(AMBER))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`).join("");
+</script>
+</body>
+</html>

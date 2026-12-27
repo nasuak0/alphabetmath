@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile</title>
+<!-- Draft: "open up the calc cart in a separate page", "I meant the tile", then "remove the design inside of it", then their sketch of a wave built out of blocks
+     (user, 2026-12-27): only the Calculus tile, big; emptied again ("delete the current sketch"), then their new sketch, blocks going down (downTile) with red blocks climbing up (climbTile), then the same made neat (neatTile), then their redraw with two curves (areaTile), the one that is in the demo again (neatTile), the blocks lined up on five columns (tidyTile), a contour plot instead of blocks (contourTile), and now the blocks again, made of vectors (vectorBlocks),
+     in the dimmed honey yellow. A new drawing goes in DRAWING below (the tile shows x 0 to 200, y 30.5 to 169.5). Nothing here changes the app or the demo.
+     Colors: CLEAN.soft and cleanWords in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 3); }
+</style>
+</head>
+<body>
+<div id="tile"></div>
+<script type="module">
+  /* BACK = how much of the window it fills: 1 is as big as it fits, smaller is further back ("can you back it up a little") */
+  const BACK = 0.72;
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, BACK * Math.min((innerWidth - 80) / 218, (innerHeight - 80) / 154, 6)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { CLEAN, cleanWords, flightTile } = await import("./calculus-board.js?v=" + Date.now());
+  const color = CLEAN.soft, cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own)) throw new Error("the tile's drawing was not found");
+  const DRAWING = flightTile("ball", color); // a ball's flight made of blocks ("blocks" = only the blocks, "arrows" = with arrows). Before: document.getElementById("cal-cover").innerHTML.replaceAll("224,150,42", "247,168,36") = the website's original wave, in honey yellow ("delete, go back to our original design for both cart and tile"). Before: roundTile(color, { arrows: true, thick: true }) = the slanted arrows on the thick light blocks (arrows: "join" = from corner to corner, tried and taken back) (without them: roundTile(color)), first block halfway up the label, slightly round corners, no arrows (before: vectorBlocks("slant", color) = the blocks with one slanted arrow each, dark in front and light in back (the other way around, tried and taken back: add true); "steps" = the steps are arrows (before: contourTile(), a contour plot: hills and dips from above; the same in 3D: surfaceTile(), both: surfaceTile(SURFACE_MAP) (before: tidyTile("deep", color) = all blocks on five columns, front darker and back lighter; "deeper" = even more, "light" = before, "same" = all one color (others: neatTile("frame", color) = in the demo now, areaTile(color) with the two curves, climbTile(color), downTile(color), blockTile("lines", color))
+  document.getElementById("tile").innerHTML = `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${color.c1};--c2:${color.c2};--deep:${color.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile">${cleanWords(cover, color).replace(own, DRAWING)}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+</script>
+</body>
+</html>

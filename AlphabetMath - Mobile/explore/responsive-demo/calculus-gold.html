@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: all gold, some white filled</title>
+<!-- Draft: "I want all gold please, but we need to fill up that white space", "not all of it, just some of it" (user, 2026-12-27): the all gold tile with the
+     bottom filled and with the top filled, then (scroll down) the Home row with each. Nothing here changes the app or the demo. Drawing: GOLD_PART in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 16px 40px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  .next { display: grid; grid-template-columns: repeat(4, auto); gap: 10px 14px; justify-content: center; padding: 16px 20px 30px; }
+  .next h2 { margin-bottom: 4px; font-size: 14px; }
+  .next .title { grid-column: 1 / -1; font-size: 20px; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<div class="next" id="next"></div>
+<script type="module">
+  /* the big ones fill the window; the two rows below fit in one window too */
+  const row = document.getElementById("row"), next = document.getElementById("next");
+  const fit = () => {
+    const wide = document.documentElement.clientWidth - 84;
+    row.style.setProperty("--k", Math.max(0.8, Math.min(wide / (218 * 2), (innerHeight - 90) / 154, 3)));
+    next.style.setProperty("--k", Math.max(0.5, Math.min(wide / (218 * 4), (innerHeight - 130) / (154 * 2), 1.6)));
+  };
+
+  await import("../../zmath/tile-covers.js");
+  const { colorWaves, GOLD_PART, AMBER } = await import("./calculus-board.js?v=" + Date.now());
+  const cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own) || !cover.includes("#b0730f") || !cover.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = cover.replaceAll("#b0730f", AMBER.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${AMBER.ink}" fill-opacity="0.62"`);
+  const tile = (name, sym, { c1, c2, deep }, art) => `<div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${name}">${art}</svg></div></div><span class="psym"><span>${sym}</span></span></div></div></div></div>`;
+  const calculus = (name, draw) => tile(name, "Ca", AMBER, words.replace(own, draw(AMBER))), real = (id) => `<use href="#${id}"></use>`;
+  const looks = [["1", "1 · Gold on the bottom", "bottom"], ["2", "2 · Gold on the top", "top"]].map(([n, name, key]) => [n, name, (look) => colorWaves(look, GOLD_PART[key])]);
+  row.innerHTML = looks.map(([, name, draw]) => calculus(name, draw)).join("");
+  next.innerHTML = `<h2 class="title">In a row, like on Home</h2>` + looks.map(([n, , draw]) => tile("Algebra", "Al", { c1: "#ff7a9c", c2: "#c2326b", deep: "110,20,55" }, real("alg-rc2-tile-composed")) +
+    tile("Geometry", "Ge", { c1: "#ffac5e", c2: "#e0702a", deep: "150,60,12" }, real("geo-tile-composed")) + calculus(`Calculus ${n}`, draw) + tile("Linear Algebra", "La", { c1: "#5b8def", c2: "#3147bc", deep: "22,34,110" }, real("la-spiral-tile-composed"))).join("");
+  fit(); addEventListener("resize", fit);
+</script>
+</body>
+</html>

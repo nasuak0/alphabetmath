@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: your photo as a tile</title>
+<!-- Draft: "try your best to make this image a calc tile design" (user, 2026-12-27): the peg board photo on the math grid in its own colors, and in
+     the tile two ways. Nothing here changes the app or the demo. Drawings: photoClean and photoEvery in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+  .graph { display: block; width: calc(218px * var(--k, 1.6)); background: #fff; border-radius: 16px; }
+  .row { align-items: center; gap: 16px 40px; }
+  .tall { grid-row: 1 / 3; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* both as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 74) / (218 * 2), (innerHeight - 136) / 308, 3)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { photoClean, photoEvery, SQUARES, tiltedSquare, AMBER } = await import("./calculus-board.js?v=" + Date.now());
+  const cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own) || !cover.includes("#b0730f") || !cover.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = cover.replaceAll("#b0730f", AMBER.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${AMBER.ink}" fill-opacity="0.62"`);
+  const label = (px, py, words, color = "#6b625c", size = 17, side = "middle") => `<text x="${px}" y="${py}" text-anchor="${side}" style="font:700 ${size}px var(--font-ui)" fill="${color}">${words}</text>`;
+  /* the math grid: every rubber band of the photo in its own color, and the four corners left over around one tilted square */
+  const BAND = { blue: "#2f5f8f", green: "#2f8562", red: "#d23c36", lime: "#8fc25c", yellow: "#dcc53f" }, X = (i) => 60 + i * 76, Y = (j) => 408 - j * 76;
+  const shape = (pts) => `M${pts.map(([i, j]) => `${X(i)} ${Y(j)}`).join(" L")} Z`;
+  let art = "";
+  for (let k = 0; k <= 5; k++) art += `<path d="M${X(k)} ${Y(0)} V${Y(5)} M${X(0)} ${Y(k)} H${X(5)}" stroke="#d9dbe6" stroke-width="1.5"/>`;
+  art += `<path d="${[[[0, 1], [0, 4], [1, 4]], [[1, 4], [4, 4], [4, 3]], [[4, 3], [4, 0], [3, 0]], [[3, 0], [0, 0], [0, 1]]].map(shape).join(" ")}" fill="${BAND.red}" fill-opacity="0.2"/>`;
+  for (const [n, a, band] of SQUARES) art += `<path d="${shape(tiltedSquare(n, a))}" fill="none" stroke="${BAND[band]}" stroke-width="${band === "red" ? 5 : 4}" stroke-linejoin="round"/>`;
+  art += label(250, 448, "Flat square − tilted square = pink corners", "#2c2420", 18.5) + label(250, 482, "16 − 10 = 6", BAND.red, 25) + label(250, 516, "In every size: 2, 4, 6, 8. That's 2x!", "#6b625c", 18.5);
+
+  const tile = (name, say, draw) => `<div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${AMBER.c1};--c2:${AMBER.c2};--deep:${AMBER.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${say}">${words.replace(own, draw(AMBER))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`;
+  document.getElementById("row").innerHTML = `<div class="tall"><h2>Your photo on the math grid</h2><svg class="graph" viewBox="0 0 500 548" role="img" aria-label="The peg board photo redrawn: five flat squares and six tilted squares, with the four corners around one tilted square colored in">${art}</svg></div>` +
+    tile("1 · One square", "Calculus tile with three growing L shapes and one tilted square, its four corners lightly filled", (m) => photoClean(m)) +
+    tile("2 · Every square", "Calculus tile with every flat and tilted square of the peg board photo", (m) => photoEvery(m));
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: number 1 and sine and cosine</title>
+<!-- Draft: "I want to build a sine wave and a cosine wave, build a single page for this" (user, 2026-12-27): one Calculus tile with both waves, a label for each, and a switch
+     between the smooth waves and the same waves built out of blocks. Then "open up this page and compare it to our original design": the original on the left.
+     Then "I like number 1, keep the sine and cosine, switch the original with number 1 now": the website's own waves built out of blocks (originalBlocks, ORIGINAL.same) on the left,
+     the sine and cosine on the right, both in the demo's colors now. Then "make a third tile, but this time the sine is shaded": the same sine and cosine twice, shaded under the cosine and under the sine. Nothing here changes the app or the demo. Drawing: PAIR and pairTile in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 3); }
+  main { display: grid; grid-template-columns: repeat(3, auto); justify-items: center; align-items: center; gap: 20px 32px; padding: 20px 0; }
+  h2 { margin: 0; font: 700 26px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .names, .switch { grid-column: 2 / 4; }
+  .names, .switch { display: flex; font: 700 18px/1 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .names { gap: 30px; }
+  .names span { display: flex; align-items: center; gap: 10px; }
+  .names span::before { content: ""; width: 34px; height: 6px; border-radius: 3px; background: #f4a425; }
+  .names .cos::before { background: #f9ba3d; }
+  .switch { gap: 4px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(40, 40, 80, 0.1); }
+  .switch button { min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: #2b2320; color: #fff; }
+  .switch button:focus-visible { outline: 3px solid #f7a722; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h2>Number 1</h2>
+  <h2>Cosine shaded</h2>
+  <h2>Sine shaded</h2>
+  <div id="original"></div>
+  <div id="tile"></div>
+  <div id="tile-sine"></div>
+  <div class="names"><span class="sin">Sine</span><span class="cos">Cosine</span></div>
+  <div class="switch" role="group" aria-label="How the waves are drawn">
+    <button type="button" data-look="waves" aria-pressed="false">Smooth</button>
+    <button type="button" data-look="blocks" aria-pressed="true">Blocks</button>
+  </div>
+</main>
+<script type="module">
+  /* BACK = how much of the window it fills: 1 is as big as it fits, smaller is further back ("can you back it up a little") */
+  const BACK = 0.94;
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, BACK * Math.min((innerWidth - 100) / 654, (innerHeight - 260) / 154, 6)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { CLEAN, FRAME_DARKER, ORIGINAL, PAIR_SHADED, cleanWords, originalBlocks, pairTile, WEBSITE_WAVES } = await import("./calculus-board.js?v=" + Date.now());
+  const color = CLEAN.soft, cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own)) throw new Error("the tile's drawing was not found");
+  const waves = WEBSITE_WAVES; // the original's own waves
+  const frame = ({ c1, c2, deep }, label, art) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${art}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  document.getElementById("original").innerHTML = frame(FRAME_DARKER, "The original Calculus waves built out of blocks", cleanWords(cover, color).replace(own, originalBlocks(waves, ORIGINAL.same)));
+  const tile = document.getElementById("tile"), tileSine = document.getElementById("tile-sine"), picks = [...document.querySelectorAll("button[data-look]")];
+  const show = (look) => {
+    picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look)));
+    tile.innerHTML = frame(FRAME_DARKER, "Calculus tile with a sine wave and a cosine wave, shaded under the cosine", cleanWords(cover, color).replace(own, pairTile(look, color, PAIR_SHADED.cosine))); // "shade for cosine only", then "give the cosine the gradient of the frame" (user, 2026-12-27); a thin black outline around the words was "so ugly", taken back
+    tileSine.innerHTML = frame(FRAME_DARKER, "Calculus tile with a sine wave and a cosine wave, shaded under the sine", cleanWords(cover, color).replace(own, pairTile(look, color, PAIR_SHADED.sine)));
+  };
+  picks.forEach((b) => b.addEventListener("click", () => show(b.dataset.look)));
+  show("blocks");
+</script>
+</body>
+</html>

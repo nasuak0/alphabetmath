@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: a pattern of three growths</title>
+<!-- Draft: "can we take all three and create a growth pattern from it: dashed, linear and exponential" (user, 2026-12-27): four steps on the math grid,
+     then the finished pattern in the tile. Nothing here changes the app or the demo. Drawing: PATTERN and growthPattern in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+  .graph { display: block; width: calc(218px * var(--k, 1.6)); background: #fff; border-radius: 16px; }
+  .row { align-items: center; gap: 16px 40px; }
+  .tall { grid-row: 1 / 3; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* both as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 74) / (218 * 2), (innerHeight - 136) / 308, 3)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { growthPattern, PATTERN, AMBER } = await import("./calculus-board.js?v=" + Date.now());
+  const cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own) || !cover.includes("#b0730f") || !cover.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = cover.replaceAll("#b0730f", AMBER.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${AMBER.ink}" fill-opacity="0.62"`);
+  const label = (px, py, words, color = "#6b625c", size = 17, side = "middle") => `<text x="${px}" y="${py}" text-anchor="${side}" style="font:700 ${size}px var(--font-ui)" fill="${color}">${words}</text>`;
+  /* the math grid: four steps; each step keeps the squares before it (faint) and adds one of each kind (bold) */
+  const COLORS = { linear: "#2f8562", dashed: "#3f62d0", double: "#d23c36" }, U = 38;
+  const boxes = ([n, a]) => a ** 2 + (n - a) ** 2;
+  let art = "";
+  PATTERN.forEach((_, s) => {
+    const X = (i) => 34 + (s % 2) * 242 + i * U, Y = (j) => 226 + Math.floor(s / 2) * 236 - j * U;
+    const path = ([n, a]) => `M${[[a, n], [n, n - a], [n - a, 0], [0, a]].map(([i, j]) => `${X(i)} ${Y(j)}`).join(" L")} Z`;
+    for (let k = 0; k <= 5; k++) art += `<path d="M${X(k)} ${Y(5)} V${Y(0)} M${X(0)} ${Y(k)} H${X(5)}" stroke="#d9dbe6" stroke-width="1.2" fill="none"/>`;
+    art += label(X(0), Y(5) - 9, `Step ${s + 1}`, "#2c2420", 16, "start");
+    for (let k = 0; k <= s; k++) for (const kind of ["double", "linear", "dashed"]) {
+      const sq = PATTERN[k][kind], now = k === s, shared = kind === "double" && String(sq) === String(PATTERN[k].linear);
+      art += `<path data-kind="${kind}" data-step="${k + 1}" data-now="${now}" d="${path(sq)}" fill="${kind === "double" && now ? COLORS.double : "none"}" fill-opacity="0.14" stroke="${COLORS[kind]}" stroke-width="${shared ? 8 : now ? 3.6 : 1.8}" stroke-opacity="${now ? 1 : 0.35}" stroke-linejoin="round"${kind === "dashed" ? ' stroke-dasharray="7 5"' : ""}/>`;
+    }
+  });
+  const list = (kind) => PATTERN.map((s) => (kind === "linear" ? s.linear[0] : boxes(s[kind]))).join(", ");
+  art += label(250, 492, `Linear: ${list("linear")} wide (add 1)`, COLORS.linear, 18) + label(250, 516, `Dashed: ${list("dashed")} boxes (add 3, 5, 7)`, COLORS.dashed, 18) + label(250, 540, `Exponential: ${list("double")} boxes (double)`, COLORS.double, 18);
+
+  const tile = (name, say, draw) => `<div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${AMBER.c1};--c2:${AMBER.c2};--deep:${AMBER.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${say}">${words.replace(own, draw(AMBER))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`;
+  document.getElementById("row").innerHTML = `<div class="tall"><h2>The growing pattern</h2><svg class="graph" viewBox="0 0 500 548" role="img" aria-label="Four steps; each step adds a flat square, a dashed square and a square that doubles">${art}</svg></div>` +
+    tile("1 · With dashed lines", "Calculus tile with the finished pattern, one kind of square dashed", (m) => growthPattern(m)) +
+    tile("2 · All whole lines", "Calculus tile with the finished pattern in whole lines", (m) => growthPattern(m, { dash: "" }));
+</script>
+</body>
+</html>

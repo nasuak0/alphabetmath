@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: our own gnomon</title>
+<!-- Draft: "can we make our own gnomon from this" (user, 2026-12-27): the two outside sides of each tilted square, on the math grid and in the tile.
+     Nothing here changes the app or the demo. Drawing: leaningGnomon in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+  .graph { display: block; width: calc(218px * var(--k, 1.6)); background: #fff; border-radius: 16px; }
+  .row { align-items: center; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* both as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 74) / (218 * 2), (innerHeight - 90) / 154, 5)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { ownGnomon, AMBER } = await import("./calculus-board.js?v=" + Date.now());
+  const tile = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!tile.includes(own) || !tile.includes("#b0730f") || !tile.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = tile.replaceAll("#b0730f", AMBER.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${AMBER.ink}" fill-opacity="0.62"`);
+  /* the math grid: each tilted square faint, its two outside sides bold */
+  const U = 88, X = (i) => 62 + i * U, Y = (j) => 44 + (5 - j) * U;
+  const label = (x, y, words, color = "#6b625c", size = 17, more = "") => `<text x="${x}" y="${y}" text-anchor="middle" style="font:700 ${size}px var(--font-ui)" fill="${color}" ${more}>${words}</text>`;
+  let art = "";
+  for (let k = 0; k <= 5; k++) art += `<path d="M${X(k)} ${Y(5.3)} V${Y(0)} M${X(0)} ${Y(k)} H${X(5.3)}" stroke="#d9dbe6" stroke-width="1.5" fill="none"/>` + label(X(k), Y(0) + 26, k) + (k ? label(X(0) - 20, Y(k) + 6, k) : "");
+  art += `<path d="M${X(0)} ${Y(5.4)} V${Y(0)} H${X(5.4)}" stroke="#6b625c" stroke-width="2" fill="none"/>`;
+  const steps = [[2, "#7fb93f"], [3, "#dcae00"], [4, "#e8743b"], [5, "#d23c36"]], at = (p) => p.map(([i, j]) => `${X(i)} ${Y(j)}`).join(" L");
+  for (const [n, color] of steps) art += `<path d="M${at([[n - 1, 0], [0, 1], [1, n]])}" fill="none" stroke="${color}" stroke-opacity="0.35" stroke-width="2.5" stroke-dasharray="7 7"/>`;
+  for (const [n, color] of steps) art += `<path data-n="${n}" d="M${at([[1, n], [n, n - 1], [n - 1, 0]])}" fill="none" stroke="${color}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>` +
+    label((X(1) + X(n)) / 2 + 12, (Y(n) + Y(n - 1)) / 2 - 14, n === 2 ? "−1" : `−1/${n - 1}`, color, 20, 'stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round"');
+  document.getElementById("row").innerHTML = `
+    <div><h2>1 · On the math grid</h2><svg class="graph" viewBox="0 0 560 530" role="img" aria-label="Four leaning L shapes made from the outside sides of the tilted squares">${art}</svg></div>
+    <div><h2>2 · In the Calculus tile</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${AMBER.c1};--c2:${AMBER.c2};--deep:${AMBER.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile with our own gnomon">${words.replace(own, ownGnomon(AMBER))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`;
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@ const { useState: uS, useEffect: uE, useLayoutEffect: uLE, useRef: uR } = React;
 const PICKER_ART = {
   algebra:  { ink: '#b51f57', deep: '110,20,55' },
   geometry: { ink: '#bd5410', deep: '150,60,12' },
-  calculus: { ink: '#b0730f', deep: '140,90,10' },
+  calculus: { ink: '#e38d0a', deep: '180,110,5' },
   linalg:   { ink: '#2a3db0', deep: '25,38,120' },
   numberth: { ink: '#0e7d64', deep: '8,95,75' },
   prob:     { ink: '#5e2ba6', deep: '74,30,120' },

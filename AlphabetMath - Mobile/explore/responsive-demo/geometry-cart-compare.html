@@ -15,7 +15,7 @@
   .row { display: grid; grid-template-columns: repeat(2, auto); gap: 26px 30px; }
   h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
   /* borrow the real tile's frame, without the tray around it */
-  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
   .lab-spot .scr .ptile.fc { width: 312px; height: 160px; cursor: default; zoom: var(--k, 2); --c1: #ffac5e; --c2: #e0702a; --deep: 150,60,12; }
 </style>
 </head>

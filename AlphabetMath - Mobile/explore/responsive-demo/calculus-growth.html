@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: linear and exponential</title>
+<!-- Draft: "I wanted two forms of growth, linear and exponential, add the second in somehow" (user, 2026-12-27): both on the math grid, then in the
+     tile two ways. Nothing here changes the app or the demo. Drawings: growthCurve and growthBoth in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+  .graph { display: block; width: calc(218px * var(--k, 1.6)); background: #fff; border-radius: 16px; }
+  .row { align-items: center; gap: 16px 40px; }
+  .tall { grid-row: 1 / 3; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* both as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 74) / (218 * 2), (innerHeight - 136) / 308, 3)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { growthCurve, growthBoth, AMBER } = await import("./calculus-board.js?v=" + Date.now());
+  const cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own) || !cover.includes("#b0730f") || !cover.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = cover.replaceAll("#b0730f", AMBER.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${AMBER.ink}" fill-opacity="0.62"`);
+  const label = (px, py, words, color = "#6b625c", size = 17, side = "middle") => `<text x="${px}" y="${py}" text-anchor="${side}" style="font:700 ${size}px var(--font-ui)" fill="${color}">${words}</text>`;
+  /* the math grid: 4 steps across, 16 up; every point is worked out, not placed by hand */
+  const LINEAR = "#2f8562", EXPO = "#d23c36", X = (i) => 62 + i * 98, Y = (j) => 446 - j * 25;
+  const linear = (x) => 4 * x, expo = (x) => 2 ** x;
+  let art = "";
+  for (let k = 0; k <= 4; k++) art += `<path d="M${X(k)} ${Y(16)} V${Y(0)} M${X(0)} ${Y(4 * k)} H${X(4)}" stroke="#d9dbe6" stroke-width="1.5" fill="none"/>` + label(X(k), Y(0) + 26, k) + label(X(0) - 22, Y(4 * k) + 6, 4 * k);
+  art += `<path d="M${X(0)} ${Y(16.6)} V${Y(0)} H${X(4.15)}" stroke="#6b625c" stroke-width="2" fill="none"/>`;
+  const curve = (f, color) => `<path d="${Array.from({ length: 81 }, (_, k) => `${k ? "L" : "M"}${X(k / 20).toFixed(1)} ${Y(f(k / 20)).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"/>`;
+  art += curve(linear, LINEAR) + curve(expo, EXPO);
+  for (let k = 0; k <= 4; k++) {
+    for (const [f, color, dx, dy, side] of [[linear, LINEAR, -12, -12, "end"], [expo, EXPO, 14, 16, "start"]]) {
+      if (k === 0 && f === linear) continue;
+      art += `<circle cx="${X(k)}" cy="${Y(f(k))}" r="7" fill="${color}" stroke="#fff" stroke-width="2.5"/>` + (k < 4 ? label(X(k) + (k === 0 ? 12 : dx), Y(f(k)) + (k === 0 ? -10 : dy), f(k), color, 19, side) : "");
+    }
+  }
+  art += label(X(4) + 2, Y(16) - 16, "16", "#2c2420", 19);
+  art += label(256, 504, "Linear: add 4 every step", LINEAR, 20) + label(256, 532, "Exponential: double every step", EXPO, 20);
+
+  const tile = (name, say, draw) => `<div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${AMBER.c1};--c2:${AMBER.c2};--deep:${AMBER.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${say}">${words.replace(own, draw(AMBER))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`;
+  document.getElementById("row").innerHTML = `<div class="tall"><h2>Two kinds of growth</h2><svg class="graph" viewBox="0 0 500 548" role="img" aria-label="A straight line that adds 4 every step and a curve that doubles every step">${art}</svg></div>` +
+    tile("1 · Slices + a doubling curve", "Calculus tile with even slices and a curve that doubles", growthCurve) + tile("2 · Both in one gnomon", "Calculus tile whose steps are even across and double going up", growthBoth);
+</script>
+</body>
+</html>

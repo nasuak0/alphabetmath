@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: sine and cosine with the gnomon</title>
+<!-- Draft: "maybe we can build the sine cos with the gnomon for calc" (user, 2026-12-27): on the math grid, then in the tile two ways.
+     Nothing here changes the app or the demo. Drawings: sinCosCircle and sinCosWaves in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+  .graph { display: block; width: calc(218px * var(--k, 1.6)); background: #fff; border-radius: 16px; }
+  .row { align-items: center; gap: 16px 40px; }
+  .tall { grid-row: 1 / 3; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* both as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 74) / (218 * 2), (innerHeight - 136) / 308, 3)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { sinCosCircle, sinCosWaves, AMBER } = await import("./calculus-board.js?v=" + Date.now());
+  const cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own) || !cover.includes("#b0730f") || !cover.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = cover.replaceAll("#b0730f", AMBER.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${AMBER.ink}" fill-opacity="0.62"`);
+  const label = (px, py, words, color = "#6b625c", size = 17, side = "middle") => `<text x="${px}" y="${py}" text-anchor="${side}" style="font:700 ${size}px var(--font-ui)" fill="${color}">${words}</text>`;
+  /* the math grid: a true quarter circle, 1 wide; an L at 60, 45 and 30 degrees, the 30 one in bold with its two parts named */
+  const SIN = "#d23c36", COS = "#3f62d0", U = 380, X = (v) => 62 + v * U, Y = (v) => 424 - v * U, rad = (d) => d * Math.PI / 180;
+  let art = "";
+  for (let k = 0; k <= 4; k++) art += `<path d="M${X(k / 4)} ${Y(1)} V${Y(0)} M${X(0)} ${Y(k / 4)} H${X(1)}" stroke="#d9dbe6" stroke-width="1.5"/>` + (k % 2 ? "" : label(X(k / 4), Y(0) + 26, k / 4) + (k ? label(X(0) - 22, Y(k / 4) + 6, k / 4) : ""));
+  art += `<path d="M${X(0)} ${Y(1)} A${U} ${U} 0 0 1 ${X(1)} ${Y(0)}" fill="none" stroke="#2c2420" stroke-width="3"/>`;
+  for (const d of [60, 45, 30]) { const x = X(Math.cos(rad(d))), y = Y(Math.sin(rad(d))), bold = d === 30;
+    art += `<path d="M${X(0)} ${y} H${x}" stroke="${COS}" stroke-width="${bold ? 6 : 3}" stroke-opacity="${bold ? 1 : 0.45}"/><path d="M${x} ${y} V${Y(0)}" stroke="${SIN}" stroke-width="${bold ? 6 : 3}" stroke-opacity="${bold ? 1 : 0.45}"/>` + label(x + 9, y - 9, `${d}°`, "#2c2420", 18, "start"); }
+  art += label(X(0.25), Y(0.5) + 26, "cosine 0.87", COS, 19) + label(X(0.866) - 12, Y(0.2), "sine 0.5", SIN, 19, "end");
+  art += label(250, 492, "Across = cosine", COS, 20) + label(250, 522, "Up = sine", SIN, 20);
+
+  const tile = (name, say, draw) => `<div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${AMBER.c1};--c2:${AMBER.c2};--deep:${AMBER.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${say}">${words.replace(own, draw(AMBER))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`;
+  document.getElementById("row").innerHTML = `<div class="tall"><h2>One L = cosine and sine</h2><svg class="graph" viewBox="0 0 500 548" role="img" aria-label="L shapes with their corners on a quarter circle; across is cosine and up is sine">${art}</svg></div>` +
+    tile("1 · L's on a circle", "Calculus tile with three L shapes whose corners sit on a circle", (m) => sinCosCircle(m)) +
+    tile("2 · L's make the wave", "Calculus tile with L shapes whose corners sit on the sine curve, and the cosine curve", (m) => sinCosWaves(m));
+</script>
+</body>
+</html>
