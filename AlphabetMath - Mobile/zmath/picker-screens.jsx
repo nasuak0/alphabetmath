@@ -14,7 +14,7 @@ const { useState: uS, useEffect: uE, useLayoutEffect: uLE, useRef: uR } = React;
 const PICKER_ART = {
   algebra:  { ink: '#b51f57', deep: '110,20,55' },
   geometry: { ink: '#bd5410', deep: '150,60,12' },
-  calculus: { ink: '#dd9a00', deep: '180,110,5' },
+  calculus: { ink: '#e38d0a', deep: '180,110,5' },
   linalg:   { ink: '#2a3db0', deep: '25,38,120' },
   numberth: { ink: '#0e7d64', deep: '8,95,75' },
   prob:     { ink: '#5e2ba6', deep: '74,30,120' },
@@ -29,14 +29,13 @@ function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return ((n >> 16) & 25
    tileArtView = optional viewBox for that ghost; a bigger 2nd number moves it up.
    libArt = optional different drawing for the Library ghost only.
    homeArtView = optional viewBox for the Home ghost only; a bigger box draws it smaller
-   ghostView = optional viewBox for a topic's Home and Library ghost when it has no tile drawing of its own; a bigger 2nd number moves it up
+   labGhost = Home and Library show the Lab's big background (as wide as the whole tray), pushed to the right; its Library size is in picker.css
    ghostTurn = optional turn in degrees for the Home and Library ghosts (minus = counter-clockwise) */
 function artSvg(topicId, kind, onHome) {
   const extra = topicId === 'geometry' ? GEO_BOLD : '';
   const ownTile = (kind === 'tileArt' || kind === 'libArt') && ZMATH_COMPOSED[topicId][kind];
   const view = (ownTile && ((onHome && ZMATH_COMPOSED[topicId].homeArtView) || ZMATH_COMPOSED[topicId].tileArtView)) ||
-    /* ghostView moves only the faded background, never the tile or cartridge itself */
-    ((kind === 'tileArt' || kind === 'libArt') && ZMATH_COMPOSED[topicId].ghostView) || '0 0 200 200';
+    '0 0 200 200';
   /* let the big outer squares run on to the tray's edge instead of stopping at the svg box */
   const spill = ownTile ? 'overflow:visible;' : '';
   return '<svg viewBox="' + view + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"' +
@@ -295,7 +294,9 @@ export function HomeTray({ onOpen, fit }) {
      today (5% past the right edge) until the tray gets narrow; then it stops at the
      second tile instead of sliding left under the first one. */
   const artL = Math.max(pad + tW + gap, cw * 1.05 - (artW || 0));
-  const artStyle = poster && artW ? { width: artW + 'px', left: artL + 'px', right: 'auto' } : null;
+  /* artW is 64% of the full tray; the Lab's background is as wide as all of it, and starts at the second tile */
+  const labGhost = ghostTopic && ZMATH_COMPOSED[ghostTopic].labGhost;
+  const artStyle = poster && artW ? { width: (labGhost ? artW / 0.64 : artW) + 'px', left: (labGhost ? pad + tW + gap : artL) + 'px', right: 'auto' } : null;
   return (
     /* TRAY-CONTAINMENT RULE (permanent): tiles are children of .scr, one scaling
        unit with the tray (Lab pattern). Never wrap them in a separate island. */

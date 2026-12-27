@@ -5,7 +5,7 @@
 export const ZMATH_TOPICS = [
   { id:'algebra',  n:'01', sym:'Al', name:'Algebra',        color:'rose',   ink:'rose-ink',   scene:'symmetry', grad:['#ff7a9c','#c2326b'], blurb:'Groups, rings, and the shapes of symmetry.' },
   { id:'geometry', n:'02', sym:'Ge', name:'Geometry',       color:'peach',  ink:'peach-ink',  scene:'tiling',   grad:['#ffac5e','#e0702a'], blurb:'Curvature, tilings, and constructions.' },
-  { id:'calculus', n:'03', sym:'Ca', name:'Calculus',       color:'butter', ink:'butter-ink', scene:'curves',   grad:['#ffc800','#eeac00'], blurb:'Limits, flows, and the infinitely small.' },
+  { id:'calculus', n:'03', sym:'Ca', name:'Calculus',       color:'butter', ink:'butter-ink', scene:'curves',   grad:['#fbce58','#f7a722'], blurb:'Limits, flows, and the infinitely small.' },
   { id:'linalg',   n:'04', sym:'La', name:'Linear Algebra', color:'sky',    ink:'sky-ink',    scene:'vectors',  grad:['#5b8def','#3147bc'], blurb:'Vectors, matrices, transformations.' },
   { id:'numberth', n:'05', sym:'Nt', name:'Number Theory',  color:'mint',   ink:'mint-ink',   scene:'contour',  grad:['#2fd3b0','#159c7e'], blurb:'Primes, lattices, and Diophantine games.' },
   { id:'prob',     n:'06', sym:'Pr', name:'Probability',    color:'lilac',  ink:'lilac-ink',  scene:'lattice',  grad:['#a06ee0','#6a36b5'], blurb:'Randomness, chains, and expectation.' },
