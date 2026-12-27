@@ -50,6 +50,7 @@
 /* ghost: selected pick's topic art, big, anchored top-right, bleeding off the paper */
 .lab-spot .scr[data-layout="home"] .ghost { left: auto; right: -5%; top: -12%; bottom: auto; width: 64%; height: auto; aspect-ratio: auto; transform: none; }
 .lab-spot .scr[data-layout="home"][data-ghost="bold"] .ghost { opacity: 0.2; }
+.lab-spot .scr[data-layout="home"][data-ghost="bold"] .ghost[data-topic="calculus"] { opacity: 0.44; } /* its stronger yellows are in lab.css */
 
 /* ---- TOPICS: 4×2 grid of topic tiles, Lab DNA ---- */
 /* --grow (set on .scr) spends the stretched canvas on the fixed grid: columns,
@@ -73,6 +74,7 @@
 /* ghost: selected topic's art, big + center-right, behind the grid */
 .lab-spot .scr[data-layout="topics"] .ghost { left: 30%; right: -8%; top: -4%; bottom: -6%; width: auto; height: auto; aspect-ratio: auto; }
 .lab-spot .scr[data-layout="topics"][data-ghost="bold"] .ghost { opacity: 0.2; }
+.lab-spot .scr[data-layout="topics"][data-ghost="bold"] .ghost[data-topic="calculus"] { opacity: 0.44; }
 
 /* ============================================================
    POSTER FIT — the Design Lab study's own numbers, verbatim

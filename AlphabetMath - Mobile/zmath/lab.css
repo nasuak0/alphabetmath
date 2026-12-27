@@ -36,6 +36,10 @@
 .lab-spot .ghost { position: absolute; z-index: 1; inset: 0;
   pointer-events: none; filter: saturate(1.2); }
 .lab-spot .scr[data-ghost="bold"] .ghost { opacity: 0.09; }
+/* yellow is a light color, so faded like the others it nearly disappears: the Calculus ghost gets
+   stronger yellows (only here, never on the tile or cartridge), no fill, and less fading */
+.lab-spot .ghost[data-topic="calculus"] { --cal-big: #fbb000; --cal-top: #fcbc1c; --cal-low: #fdc944; --cal-fill: none; }
+.lab-spot .scr[data-ghost="bold"] .ghost[data-topic="calculus"] { opacity: 0.2; }
 .lab-spot .ghost svg { width: 100%; height: 100%; display: block; animation: labGhostIn 0.55s var(--ease-smooth); }
 @keyframes labGhostIn { from { opacity: 0; transform: scale(1.015); } }
 

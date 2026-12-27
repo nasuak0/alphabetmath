@@ -157,7 +157,7 @@ export function LabSpotlight({ onOpen }) {
         <div className="scr" ref={scrRef} data-screen-label="Lab — Spotlight tray"
              data-layout="cart-flat" data-ghost="bold" data-chrome="live" data-knot="composed" data-ring={ringOn ? 'on' : 'off'}
              style={{ '--ring-k': ringK, transform: 'scale(' + scale + ')', width: cw + 'px', height: ch + 'px' }}>
-          <div className="ghost" dangerouslySetInnerHTML={{ __html: ghostSvg(sel) }}></div>
+          <div className="ghost" data-topic={sel.topic} dangerouslySetInnerHTML={{ __html: ghostSvg(sel) }}></div>
           <div className="railv">
             <div className="railcol" style={{ transform: 'translateY(' + colOffset(selIdx, ch / 2).toFixed(1) + 'px)' }}>
               {ZMATH_PROJECTS.map((p, i) => {
