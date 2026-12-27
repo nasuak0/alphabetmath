@@ -50,7 +50,7 @@
 /* ghost: selected pick's topic art, big, anchored top-right, bleeding off the paper */
 .lab-spot .scr[data-layout="home"] .ghost { left: auto; right: -5%; top: -12%; bottom: auto; width: 64%; height: auto; aspect-ratio: auto; transform: none; }
 .lab-spot .scr[data-layout="home"][data-ghost="bold"] .ghost { opacity: 0.2; }
-/* Calculus: the Lab's big background, pushed to the right (labGhost in tile-covers.js); its golden honey yellows are in lab.css.
+/* Calculus: the Lab's big background, pushed to the right (labGhost in tile-covers.js); its amber honey yellows are in lab.css.
    Its left side fades in, so the waves don't start with a hard cut in the middle of the tray */
 .lab-spot .scr:is([data-layout="home"], [data-layout="topics"]) .ghost[data-topic="calculus"] {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%); mask-image: linear-gradient(90deg, transparent, #000 20%); }
