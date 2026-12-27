@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: new design</title>
+<!-- Draft: the user's peg board picture as the Calculus tile (2026-12-27), in the real tile's frame and without it.
+     Nothing here changes the app or the demo. Drawings: calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(3, auto); gap: 24px 26px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 18px/1.2 var(--font-ui); color: #2c2420; }
+  .bare { display: block; box-sizing: border-box; width: calc(var(--k, 1.6) * 218px); aspect-ratio: 1; background: #fff; border-radius: 18px; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); --c1: #ffce4d; --c2: #e0962a; --deep: 140,90,10; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* all as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 94) / 3 / 218, (innerHeight - 130) / (154 + 218), 3)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { board, GOLD, PICTURE } = await import("./calculus-board.js?v=" + Date.now());
+  const tile = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!tile.includes(own)) throw new Error("the tile's drawing was not found");
+  const all = [
+    ["On your website now", own, own, "0 0 200 200"],
+    ["New, in Calculus gold", board(GOLD), board({ ...GOLD, sides: false }), "24 24 152 152"],
+    ["New, in your picture's colors", board(PICTURE), board({ ...PICTURE, sides: false }), "24 24 152 152"],
+  ];
+  document.getElementById("row").innerHTML = all.map(([name, art]) => `
+    <div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile: ${name}">${tile.replace(own, art)}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`).join("") +
+    all.map(([name, , bare, view]) => `<svg class="bare" viewBox="${view}" role="img" aria-label="${name}, without the frame">${bare}</svg>`).join("");
+</script>
+</body>
+</html>

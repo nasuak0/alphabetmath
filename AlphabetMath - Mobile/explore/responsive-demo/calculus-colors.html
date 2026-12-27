@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: your yellows</title>
+<!-- Draft: the peg board Calculus tile in the yellows of the user's own picture (2026-12-27), in the real tile's frame.
+     Nothing here changes the app or the demo. Drawings and colors: calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 16px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 14px; }
+  h2 { margin: 0 0 6px 4px; font: 700 18px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+  .chips { grid-column: 1 / -1; justify-self: center; text-align: center; }
+  .chips div { display: grid; grid-template-columns: repeat(9, 56px); height: 56px; border-radius: 14px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* all as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 70) / 2 / 218, (innerHeight - 260) / 154, 3)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { board, NOW, MINE, SWATCHES } = await import("./calculus-board.js?v=" + Date.now());
+  const tile = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!tile.includes(own) || !tile.includes("#b0730f") || !tile.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = (html, ink) => html.replaceAll("#b0730f", ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${ink}" fill-opacity="0.62"`);
+  document.getElementById("row").innerHTML = [NOW, MINE].map((c, n) => `
+    <div><h2>${c.name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c.c1};--c2:${c.c2};--deep:${c.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile, ${c.name}">${words(tile, c.ink).replace(own, board(c))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`).join("") +
+    `<div class="chips"><h2>The yellows from your picture</h2><div>${SWATCHES.map((c) => `<span style="background:${c}"></span>`).join("")}</div></div>`;
+</script>
+</body>
+</html>

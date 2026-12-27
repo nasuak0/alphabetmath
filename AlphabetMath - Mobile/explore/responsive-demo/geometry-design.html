@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geometry design</title>
+<!-- Draft: only the Geometry drawing, whole, with no tile frame, words, badge or grid.
+     It borrows the colors from the real app and the drawing from geometry-tile.js,
+     so it always matches the tile in the demo. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; }
+  svg.design { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<svg class="design" viewBox="22 22 156 156" role="img" aria-label="Geometry design: two tilted squares with a spiral of four triangles inside">
+  <use href="#geo-demo-tilt" />
+</svg>
+<script type="module">
+  await import("../../zmath/tile-covers.js");
+  await import("./geometry-tile.js?v=" + Date.now());
+</script>
+</body>
+</html>

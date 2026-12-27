@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geometry: original cartridge and L, 25%</title>
+<!-- Draft: the original Geometry cartridge without its outermost square, tilted and bigger; "L, squashed
+     25%"; and the first one with its inner square, or only the tiny middle one, turned counterclockwise
+     (2026-12-27), in the real cartridge frame. Nothing here changes the app or the demo.
+     Drawings: geometry-cart-square.js and S25 in geometry-cart-soft.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 26px 30px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+  .lab-spot .scr .ptile.fc { width: 312px; height: 160px; cursor: default; zoom: var(--k, 2); --c1: #ffac5e; --c2: #e0702a; --deep: 150,60,12; }
+</style>
+</head>
+<body>
+<div class="row" id="row">
+</div>
+<script type="module">
+  /* all four cartridges as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((innerWidth - 78) / 2 / 312, (innerHeight - 130) / 2 / 160, 3.2)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { NO_OUTER_TILTED, INNER_LEFT, TINY_LEFT } = await import("./geometry-cart-square.js?v=" + Date.now());
+  const { SOFT } = await import("./geometry-cart-soft.js?v=" + Date.now());
+  /* the real cartridge (grid and words), each with its own drawing */
+  const cart = document.getElementById("geo-cart-composed").innerHTML, own = '<use href="#geo-cart-wide"></use>';
+  document.getElementById("row").innerHTML = [{ name: "Before", art: NO_OUTER_TILTED }, { name: "L, squashed 25%", art: SOFT.find((s) => s.id === "S25").art },
+    { name: "Inner square ↺ 8°", art: INNER_LEFT }, { name: "Tiny middle square ↺ 9°", art: TINY_LEFT }].map(({ name, art }) => `
+    <div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Geometry cartridge: ${name}">${cart.replace(own, art)}</svg></div></div><span class="psym"><span>Ge</span></span></div></div></div></div>`).join("");
+</script>
+</body>
+</html>

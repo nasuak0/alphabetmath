@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geometry: inner square tilted</title>
+<!-- Draft: the number 2 cartridge redrawn bigger with true squares, sized so the whole inner square shows
+     (2026-12-27), in the real cartridge frame. Nothing here changes the app or the demo.
+     Drawings: geometry-cart-touch.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  .row { display: grid; grid-template-columns: auto; gap: 18px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+  .lab-spot .scr .ptile.fc { width: 312px; height: 160px; cursor: default; zoom: var(--k, 2); --c1: #ffac5e; --c2: #e0702a; --deep: 150,60,12; }
+</style>
+</head>
+<body>
+<div class="row" id="row">
+</div>
+<script type="module">
+  /* as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((innerWidth - 78) / 312, (innerHeight - 100) / 160, 3.2)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { TOUCH } = await import("./geometry-cart-touch.js?v=" + Date.now());
+  /* the real cartridge (grid and words), each with its own drawing */
+  const cart = document.getElementById("geo-cart-composed").innerHTML, own = '<use href="#geo-cart-wide"></use>';
+  document.getElementById("row").innerHTML = TOUCH.filter((t) => t.id === "LEFT5").map(({ name, art }) => `
+    <div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Geometry cartridge: ${name}">${cart.replace(own, art)}</svg></div></div><span class="psym"><span>Ge</span></span></div></div></div></div>`).join("");
+</script>
+</body>
+</html>

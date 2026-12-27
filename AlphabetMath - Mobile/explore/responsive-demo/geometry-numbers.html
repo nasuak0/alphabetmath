@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geometry: numbers</title>
+<!-- Draft: the size and tilt of every square in the original Geometry drawing and in the turned
+     "blue square" design, so the user can ask for exact edits. Nothing here changes the app or the
+     demo. Drawings and numbers: zmath/tile-covers.js and geometry-original-blue.js. -->
+<style>
+  :root { --c1: #7a3fe0; --c2: #0a78ff; --c3: #0f8a4a; --c4: #d81b60; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: #eef0f5; color: #2c2420; font: 14px/1.35 Inter, system-ui, sans-serif; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px; box-sizing: border-box; }
+  .card { background: #fff; border-radius: 18px; padding: 12px 14px; min-width: 0; }
+  h2 { font-size: 16px; margin: 0 0 4px; }
+  .draw { display: block; width: 100%; height: calc(100vh - 262px); min-height: 260px; }
+  .draw text { font: 700 8.5px Inter, system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 600; font-size: 12px; color: #6b625c; padding: 2px 6px; }
+  td { padding: 3px 6px; border-top: 1px solid #ece8e4; }
+  td:first-child { font-weight: 700; }
+  p { margin: 0 16px 14px; font-size: 13px; color: #5a514b; }
+</style>
+</head>
+<body>
+<div class="grid"></div>
+<p><b>Size</b> is the length of one side; the whole tile is 200 wide. <b>Tilt</b> is in degrees: 0 is flat, 45 is a perfect diamond, ↻ is clockwise and ↺ is counterclockwise. The dashed box is the part you see in the tile.</p>
+<script type="module">
+  await import("../../zmath/tile-covers.js");
+  const { BLUE_TURNED, ORIGINAL_NUMBERS, TURNED_NUMBERS } = await import("./geometry-original-blue.js?v=" + Date.now());
+  const NAMES = ["1. Outer square", "2. Middle square", "3. Spiral square", "4. Tiny square"];
+
+  /* each square is centred on (100, 100); its label sits just outside its top side */
+  const mark = ({ size, tilt }, i) => {
+    const h = size / 2, tiny = i === 3;
+    return `<g transform="rotate(${tilt} 100 100)"><rect x="${100 - h}" y="${100 - h}" width="${size}" height="${size}" fill="none" stroke="var(--c${i + 1})" stroke-width="1.5"/>
+      <text x="100" y="${tiny ? 100 : 100 - h - 8}" fill="var(--c${i + 1})"${tiny ? ' style="font-size:7px;stroke-width:0"' : ""}>${tiny ? size : `${i + 1}:  ${size}`}</text></g>`;
+  };
+  const tilt = (t) => (t < 0 ? "↺ " : "↻ ") + Math.abs(t).toFixed(1) + "°";
+  const card = ([name, art, numbers]) => `
+    <div class="card"><h2>${name}</h2>
+      <svg class="draw" viewBox="-46 -46 292 292" role="img" aria-label="${name}, with the size of each square">
+        <g opacity=".38">${art}</g>
+        <rect x="0" y="29.4" width="200" height="141.2" rx="10" fill="none" stroke="#9a918a" stroke-width="1" stroke-dasharray="4 3"/>
+        ${numbers.map(mark).join("")}
+      </svg>
+      <table><tr><th>Square</th><th>Size</th><th>Tilt</th></tr>
+        ${numbers.map((n, i) => `<tr><td style="color:var(--c${i + 1})">${NAMES[i]}</td><td>${n.size.toFixed(1)}</td><td>${tilt(n.tilt)}</td></tr>`).join("")}
+      </table>
+    </div>`;
+  document.querySelector(".grid").innerHTML = [
+    ["Original", '<use href="#geo-cover-tz"></use>', ORIGINAL_NUMBERS],
+    ["Original with the blue square, turned", BLUE_TURNED, TURNED_NUMBERS],
+  ].map(card).join("");
+</script>
+</body>
+</html>

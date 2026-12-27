@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geometry: no frame</title>
+<!-- Draft: the original Geometry drawing next to "number 2", whole, with no tile frame,
+     badge, words or grid. Nothing here changes the app or the demo.
+     Left: the real drawing, straight from zmath/tile-covers.js.
+     Right: geometry-tile-2-big.js. Both use the same scale, so the spirals are the same size. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; }
+  .row { box-sizing: border-box; height: 100%; padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  figure { margin: 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  figure svg { width: 100%; flex: 0 1 auto; min-height: 0; max-height: calc(100% - 50px); aspect-ratio: 1; display: block; }
+  figcaption { font: 700 20px/1.2 Inter, system-ui, sans-serif; color: #2c2420; }
+</style>
+</head>
+<body>
+<div class="row">
+  <figure><figcaption>Original</figcaption><svg viewBox="-34 -34 268 268" role="img" aria-label="The original Geometry drawing"><use href="#geo-cover-tz" /></svg></figure>
+  <figure><figcaption>Number 2</figcaption><svg id="two" viewBox="-34 -34 268 268" role="img" aria-label="Number 2 Geometry drawing"></svg></figure>
+</div>
+<script type="module">
+  await import("../../zmath/tile-covers.js");
+  const { NUMBER_2_MARKS } = await import("./geometry-tile-2-big.js?v=" + Date.now());
+  document.getElementById("two").innerHTML = NUMBER_2_MARKS;
+</script>
+</body>
+</html>

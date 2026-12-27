@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: rates of growth</title>
+<!-- Draft: "draw each rate of growth on a separate calc tile" (user, 2026-12-27). One tile per slope in the peg board picture,
+     zoomed in on the picture: its tilted square inside the flat squares that share the bottom left corner. Nothing here changes the app or the demo. Drawings: calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #f4f5fb; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(3, auto); gap: 24px 30px; justify-content: center; align-content: center; min-height: 100vh; box-sizing: border-box; padding: 20px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.6); }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+  /* both as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((document.documentElement.clientWidth - 104) / (218 * 3), (innerHeight - 130) / 308, 3.4)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { pictureTile, RATES, MINE } = await import("./calculus-board.js?v=" + Date.now());
+  const tile = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!tile.includes(own) || !tile.includes("#b0730f") || !tile.includes("rgba(176,115,15,0.62)")) throw new Error("the tile's drawing or words were not found");
+  const words = tile.replaceAll("#b0730f", MINE.ink).replaceAll('fill="rgba(176,115,15,0.62)"', `fill="${MINE.ink}" fill-opacity="0.62"`);
+  document.getElementById("row").innerHTML = [["1 · Slope 0", (m) => pictureTile(m, 5, 0)], ...RATES.map((r, n) => [`${n + 2} · Slope −${r[1] === 1 ? 1 : r[0] + "/" + r[1]}`, (m) => pictureTile(m, r[2], r[3])])].map(([name, draw]) => `
+    <div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${MINE.c1};--c2:${MINE.c2};--deep:${MINE.deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile with five L shapes, ${name}">${words.replace(own, draw(MINE))}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`).join("");
+</script>
+</body>
+</html>

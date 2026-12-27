@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geometry: pick a cartridge</title>
+<!-- Draft: today's Geometry cartridge and three made from the new tile, "L" (2026-12-27), in the real
+     cartridge frame. Nothing here changes the app or the demo. Drawings: geometry-cart.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  .row { display: grid; grid-template-columns: repeat(2, auto); gap: 26px 30px; }
+  h2 { margin: 0 0 8px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+  .lab-spot .scr .ptile.fc { width: 312px; height: 160px; cursor: default; zoom: var(--k, 2); --c1: #ffac5e; --c2: #e0702a; --deep: 150,60,12; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div><h2>Cartridge today</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Geometry cartridge: Cartridge today"><use href="#geo-cart-composed" /></svg></div></div><span class="psym"><span>Ge</span></span></div></div></div></div>
+  <div><h2>Big, like the tile</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Geometry cartridge: Big, like the tile"><use href="#cart-big" /></svg></div></div><span class="psym"><span>Ge</span></span></div></div></div></div>
+  <div><h2>Smaller, whole inner square</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Geometry cartridge: Smaller, whole inner square"><use href="#cart-fit" /></svg></div></div><span class="psym"><span>Ge</span></span></div></div></div></div>
+  <div><h2>Smaller, with an outer square</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Geometry cartridge: Smaller, with an outer square"><use href="#cart-outer" /></svg></div></div><span class="psym"><span>Ge</span></span></div></div></div></div>
+</div>
+<script type="module">
+  /* all four cartridges as big as the window allows */
+  const fit = () => document.body.style.setProperty("--k",
+    Math.max(0.8, Math.min((innerWidth - 78) / 2 / 312, (innerHeight - 130) / 2 / 160, 3.2)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { CART_BIG, CART_FIT, CART_OUTER } = await import("./geometry-cart.js?v=" + Date.now());
+  /* copies of the real cartridge (grid and words), each with its own drawing */
+  const cart = document.getElementById("geo-cart-composed");
+  for (const [id, drawing] of [["cart-big", CART_BIG], ["cart-fit", CART_FIT], ["cart-outer", CART_OUTER]]) {
+    const c = cart.cloneNode(true);
+    c.id = id;
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.innerHTML = drawing;
+    c.querySelector('use[href="#geo-cart-wide"]').replaceWith(g);
+    cart.after(c);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geometry: pick a turn</title>
+<!-- Draft: the changed original with its two squares turned by different amounts, each in the real
+     tile frame and without it. Nothing here changes the app or the demo. Drawings: geometry-turns.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; min-height: 100%; height: auto; }
+  body { background: #eef0f5; overflow: auto; font-family: var(--font-ui); color: #2c2420; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 12px; }
+  .card { background: #fff; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; }
+  .card.end { background: #f7f5f2; }
+  .name { font-weight: 700; font-size: 14px; white-space: nowrap; line-height: 1.25; }
+  .note { font-size: 11.5px; color: #6b625c; margin: 1px 0 8px; white-space: nowrap; }
+  .bare { display: block; height: max(104px, calc(50vh - var(--k, 1.15) * 154px - 98px)); aspect-ratio: 1; max-width: 100%; margin: 10px auto 0; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.15); --c1: #ffac5e; --c2: #e0702a; --deep: 150,60,12; }
+</style>
+</head>
+<body>
+<div class="grid"></div>
+<script type="module">
+  const fit = () => document.body.style.setProperty("--k", ((document.documentElement.clientWidth - 24 - 36) / 4 - 24) / 218);
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { TURNS } = await import("./geometry-turns.js?v=" + Date.now());
+
+  const tile = document.getElementById("geo-tile-composed").innerHTML;
+  const own = '<use href="#geo-cover-tz"></use>';
+  const card = ({ id, note, art }) => `
+    <div class="card${id === "Now" ? " end" : ""}">
+      <div class="head"><div class="name">${id}</div><div class="note">${note}</div></div>
+      <div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap">
+        <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${id}: ${note}">${tile.replace(own, art)}</svg>
+      </div></div><span class="psym"><span>Ge</span></span></div></div></div>
+      <svg class="bare" viewBox="-16 -16 232 232" aria-hidden="true">${art}</svg>
+    </div>`;
+  if (!tile.includes(own)) throw new Error("the tile's drawing was not found");
+  document.querySelector(".grid").innerHTML = TURNS.map(card).join("");
+</script>
+</body>
+</html>

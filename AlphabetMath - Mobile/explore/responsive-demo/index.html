@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AlphabetMath (responsive demo)</title>
+<!-- ONE stylesheet entry — the brain owns the full list (zmath/styles.css).
+     The real title is set by the brain (zmath/main.jsx) on boot. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<!-- RESPONSIVE DEMO (Plan 1). The real app is NOT changed: this page borrows every
+     file from ../../zmath/ and swaps in only the ones listed in SWAP below. -->
+<!-- the time on the end makes every refresh load the newest demo.css, never a saved copy -->
+<script>document.write('<link rel="stylesheet" href="demo.css?v=' + Date.now() + '" />');</script>
+<noscript><link rel="stylesheet" href="demo.css" /></noscript>
+<script>
+/* Which device is this? Today's two messages look at the window's SHAPE, so split
+   screen sets them off by mistake. This looks at the device itself:
+     phone   = the screen's short side is under 600
+     upright = a touch tablet that is being held upright
+     ok      = everything else, at any window size (computers, sideways iPads) */
+(function () {
+  function check() {
+    var s = window.screen, short = Math.min(s.width, s.height), kind = 'ok';
+    if (short < 600) kind = 'phone';
+    else if (navigator.maxTouchPoints > 1 && matchMedia('(pointer: coarse)').matches) {
+      var o = s.orientation && s.orientation.type, upright;
+      if (o) upright = o.indexOf('portrait') === 0;
+      else if (typeof window.orientation === 'number') upright = Math.abs(window.orientation) !== 90;
+      else upright = matchMedia('(orientation: portrait)').matches;
+      if (upright) kind = 'upright';
+    }
+    /* testing only: ?device=ok, ?device=phone or ?device=upright pretends to be that device */
+    var pretend = new URLSearchParams(location.search).get('device');
+    document.documentElement.setAttribute('data-device', pretend || kind);
+  }
+  check();
+  addEventListener('resize', check);
+  addEventListener('orientationchange', check);
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', check);
+})();
+</script>
+
+<!-- React/ReactDOM 18.3.1 UMD builds, kept LOCALLY in vendor/ so the app opens
+     with no internet (desktop app). Originals: unpkg.com/react@18.3.1 and
+     unpkg.com/react-dom@18.3.1. The loader below swaps the bare "react" /
+     "react-dom" / "react-dom/client" specifiers for tiny shims over
+     window.React / window.ReactDOM, so the SOURCE FILES stay identical to what
+     the Vite app reads. -->
+<script src="../../vendor/react.production.min.js"></script>
+<script src="../../vendor/react-dom.production.min.js"></script>
+</head>
+<body>
+<!-- Phone gate: same message as the real app, but shown by device, not by window size. -->
+<style>#phone-gate{display:none;position:fixed;inset:0;z-index:2147483000;background:#f4f5fb;align-items:center;justify-content:center;padding:32px;text-align:center}html[data-device="phone"] #phone-gate{display:flex}html[data-device="phone"] #root,html[data-device="phone"] #rotate-guard{display:none !important}</style>
+<div id="phone-gate"><div style="max-width:340px;font:15px/1.6 ui-sans-serif,system-ui,sans-serif;color:#8b93a7"><div style="font-size:34px;margin-bottom:14px">λ</div><div style="font-weight:700;font-size:17px;color:#4a5165;margin-bottom:8px">AlphabetMath needs a bigger screen</div>This app is designed for tablets and computers. Please open it on an iPad or a laptop.</div></div>
+<div id="root">
+  <!-- Loading state shown while the no-build loader fetches + compiles modules
+       (replaced by React on mount). Keeps #root non-empty during the network
+       fetch so the page never flashes blank. -->
+  <div id="zmath-boot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#f4f5fb">
+    <div style="font:600 15px/1.4 ui-sans-serif,system-ui,sans-serif;color:#8b93a7;letter-spacing:.02em">Loading AlphabetMath…</div>
+  </div>
+</div>
+
+<!-- Babel standalone 7.29.0, local copy (original: unpkg.com/@babel/standalone@7.29.0).
+     The integrity hash still matches the pinned original. -->
+<script src="../../vendor/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y"></script>
+
+<!-- ── zmath-loader: no-build ESM+JSX import-graph loader ──────────────────────
+     Babel-standalone only compiles the script tag it owns, NOT files reached via
+     `import`. So we walk the graph ourselves: fetch each relative module,
+     Babel-transform its JSX, rewrite relative specifiers to blob URLs, and pin
+     import.meta.url to each file's real URL (blob: URLs are not a resolvable
+     base). Bare specifiers (react) are swapped for the UMD shims above.
+     The Vite build reads the SAME source files natively — this loader exists
+     only so the portable page can run them with no build step. -->
+<script>
+const shim = (src) => URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+const BARE_SHIMS = {
+  "react": shim("export default window.React;"),
+  "react-dom": shim("export default window.ReactDOM; export const createPortal = window.ReactDOM.createPortal;"),
+  "react-dom/client": shim("export default window.ReactDOM; export const createRoot = window.ReactDOM.createRoot;"),
+};
+const BARE = /(\bfrom\s*|\bimport\s*)(["'])(react|react-dom|react-dom\/client)\2/g;
+/* the swap list: ask for the real file, get the demo's version */
+const SWAP = {};
+for (const f of ["picker-screens.jsx", "components.jsx", "screen-size.js", "geometry-look.js"])
+  SWAP[new URL("../../zmath/" + f, location.href).href] = new URL(f, location.href).href;
+async function loadGraph(entryUrl) {
+  const cache = new Map();                                   // absUrl -> blobUrl
+  const RELATIVE = /(\bfrom\s*|\bimport\s*)(["'])(\.[^"']+)\2/g;
+  async function build(absUrl) {
+    if (cache.has(absUrl)) return cache.get(absUrl);
+    // cache: "no-cache" = always ask the server whether the file changed (cheap 304 if not),
+    // so a browser (Safari especially) can never mix an old saved module with new ones.
+    const src = await (await fetch(SWAP[absUrl] || absUrl, { cache: "no-cache" })).text();
+    const deps = [];
+    src.replace(RELATIVE, (m, _k, _q, spec) => { deps.push(spec); return m; });
+    const map = {};
+    for (const spec of deps) map[spec] = await build(new URL(spec, absUrl).href);
+    let code = Babel.transform(src, {
+      presets: ["react"],
+      filename: absUrl.split("/").pop(),
+    }).code;
+    code = code.replace(RELATIVE, (m, kw, q, spec) =>
+      map[spec] ? `${kw}${q}${map[spec]}${q}` : m);
+    code = code.replace(BARE, (m, kw, q, spec) => `${kw}${q}${BARE_SHIMS[spec]}${q}`);
+    code = code.replace(/import\.meta\.url/g, JSON.stringify(absUrl));
+    const blob = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+    cache.set(absUrl, blob);
+    return blob;
+  }
+  return build(new URL(entryUrl, location.href).href);
+}
+
+loadGraph("../../zmath/main.jsx")
+  .then((entry) => import(entry))
+  .then(() => { document.title = "AlphabetMath (responsive demo)"; })
+  .catch((err) => {
+    console.error("[zmath-loader]", err);
+    document.getElementById("root").innerHTML =
+      '<pre style="padding:24px;color:#bf3535;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap">'
+      + 'AlphabetMath failed to load:\n' + (err && (err.stack || err.message) || err) + '</pre>';
+  });
+</script>
+</body>
+</html>
