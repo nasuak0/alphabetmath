@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Calculus: more white space</title>
 <!-- Draft: "how can we keep the white space idea like our other tiles" (user, 2026-12-27): the live Calculus tile and three versions of it with less yellow, above four other tiles. Then "use more of a faint yellow for number 1's shade": the same tile in three paler yellows. Then "do a mix of now and 2", "make the frame lighter" and "actually I want a mix of 2 and 3": New, on the website.
-     Nothing here changes the app or the demo. Drawing: FAINT and originalBlocks in calculus-board.js. -->
+     Nothing here changes the app or the demo. Now it shows only the first Number 1 and the website's newest tile. Drawing: originalBlocks in calculus-board.js. -->
 <link rel="stylesheet" href="../../zmath/styles.css" />
 <style>
   html, body { margin: 0; min-height: 100%; height: auto; }
@@ -25,13 +25,13 @@
   const fit = () => all.style.setProperty("--k", Math.max(0.7, Math.min((document.documentElement.clientWidth - 110) / (218 * 4), (innerHeight - 160) / (154 * 2), 2.2)));
 
   const { ZMATH_COMPOSED } = await import("../../zmath/tile-covers.js"), { ZMATH_TOPICS } = await import("../../zmath/data.js");
-  const { FAINT, FAINT_MIX, FRAME_DARKER, ORIGINAL, WEBSITE_WAVES, originalBlocks } = await import("./calculus-board.js?v=" + Date.now());
+  const { FRAME_DARKER, ORIGINAL, WEBSITE_WAVES, originalBlocks } = await import("./calculus-board.js?v=" + Date.now());
   const live = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
   if (!live.includes(own)) throw new Error("the tile's drawing was not found");
   const deep = { algebra: "120,18,55", geometry: "150,60,12", calculus: "180,110,5", linalg: "25,38,120", numberth: "15,85,60" };
   const tile = (id, art, name, frame) => { const { sym, grad: own } = ZMATH_TOPICS.find((t) => t.id === id), grad = frame ? [frame.c1, frame.c2] : own; return `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${grad[0]};--c2:${grad[1]};--deep:${deep[id]}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${name}">${art}</svg></div></div><span class="psym"><span>${sym}</span></span></div></div></div>`; };
-  const looks = [["Before", ORIGINAL.same, FRAME_DARKER], ["New", FAINT_MIX], ["2. Faint", FAINT[1]], ["3. Very faint", FAINT[2]]]; // the tries before it (no yellow, dots, soft fade, middle) are in WHITER, dropped with "no nvm"
-  all.innerHTML = looks.map(([name]) => `<h2>${name}</h2>`).join("") + looks.map(([name, look, frame]) => tile("calculus", live.replace(own, originalBlocks(WEBSITE_WAVES, look)), name, frame)).join("") +
+  const looks = [["Before", ORIGINAL.same, FRAME_DARKER], ["New", null]]; // New = the website's own tile
+  all.innerHTML = looks.map(([name]) => `<h2>${name}</h2>`).join("") + `<h2></h2><h2></h2>` + looks.map(([name, look, frame]) => tile("calculus", look ? live.replaceAll("#dd9a00", "#e38d0a").replace(own, originalBlocks(WEBSITE_WAVES, look)) : live, name, frame)).join("") +
     `<h2 class="title">Your other tiles</h2>` + ["algebra", "geometry", "linalg", "numberth"].map((id) => tile(id, `<use href="${ZMATH_COMPOSED[id].tile}"></use>`, id)).join("");
   fit(); addEventListener("resize", fit);
 </script>
