@@ -306,7 +306,7 @@ export function HomeTray({ onOpen, fit }) {
              data-screenfit={poster ? 'poster' : 'stretch'}
              style={{ '--grow': g, '--vsh': vsh, transform: 'scale(' + scale + ')', width: cw + 'px', height: ch + 'px' }}>
           {/* DEMO: the art sits next to the scrolling part, not inside it, so it stays still */}
-          {ghostTopic && <div className="ghost gtop" key={ghostTopic} style={artStyle} dangerouslySetInnerHTML={{ __html: artSvg(ghostTopic, 'tileArt', true) }}></div>}
+          {ghostTopic && <div className="ghost gtop" key={ghostTopic} data-topic={ghostTopic} style={artStyle} dangerouslySetInnerHTML={{ __html: artSvg(ghostTopic, 'tileArt', true) }}></div>}
           <div className={'hwrap' + (scrolls ? ' scrolls' : '')} ref={wrapRef}>
             <div className="hshelf topics on">
               <div className="hhead"><span className="spill">Field <b>{ZMATH_TByID[last.topic].name}</b></span></div>
@@ -438,7 +438,7 @@ export function TopicsTray({ onOpen, fit }) {
         <div className="scr" ref={scrRef} data-screen-label="Topics — grid tray" data-layout="topics" data-ghost="bold"
              data-screenfit={poster ? 'poster' : 'stretch'}
              style={{ '--cols': cols, '--grow': poster ? 1 : growTopics(cw, ch), transform: 'scale(' + scale + ')', width: cw + 'px', height: ch + 'px' }}>
-          {sel && <div className="ghost" key={sel} dangerouslySetInnerHTML={{ __html: artSvg(sel, ZMATH_COMPOSED[sel].libArt ? 'libArt' : 'tileArt') }}></div>}
+          {sel && <div className="ghost" key={sel} data-topic={sel} dangerouslySetInnerHTML={{ __html: artSvg(sel, ZMATH_COMPOSED[sel].libArt ? 'libArt' : 'tileArt') }}></div>}
           <div className={'tgrid' + (sideways ? ' sideways' : '')} ref={gridRef}
                style={poster ? { paddingBottom: libraryEnd(ch, cols) + 'px' } : null}>
             {ZMATH_TOPICS.map((t) => (
