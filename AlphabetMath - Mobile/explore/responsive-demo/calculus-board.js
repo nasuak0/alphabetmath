@@ -1591,7 +1591,7 @@ export const WHITER = { none: { ...ORIGINAL.same, fill: "none" }, dots: { ...ORI
 /* "Why don't we use more of a faint yellow for number 1's shade" (user, 2026-12-27), after "no nvm" to the yellow in the middle: Number 1 with the same shade everywhere it is now, only paler.
    faint = how much white is mixed in (0 = live now). Used by calculus-whiter.html */
 export const FAINT = [0.35, 0.55, 0.75].map((faint) => ({ ...ORIGINAL.same, faint }));
-export const FAINT_MIX = { ...ORIGINAL.same, faint: 0.275 }; // PICKED: "do a mix of now and 2" (user, 2026-12-27) = halfway to number 2, on the website, with the frame back to CLEAN.soft ("make the frame lighter")
+export const FAINT_MIX = { ...ORIGINAL.same, faint: 0.65 }; // PICKED: "I want a mix of 2 and 3" (user, 2026-12-27), after "a mix of now and 2" (0.275); on the website and in the demo, with the frame back to CLEAN.soft ("make the frame lighter")
 export function originalBlocks(paths, look = ORIGINAL.same) {
   const { columns, round, line, back } = PAIR, { slide, lift, low, label, fill = "solid", fadeEnd = 138, base = false, faint = 0 } = look, wide = RIGHT / columns, copy = ++fadeCopies, id = (name) => `orig-${name}-${copy}`, paint = (name) => `url(#${id(name)})`;
   const tops = (d) => { const n = d.match(/-?[\d.]+/g).map(Number), pts = [[n[0], n[1]]]; for (let i = 6; i < n.length; i += 6) pts.push([n[i], n[i + 1]]); // the points the curve goes through
