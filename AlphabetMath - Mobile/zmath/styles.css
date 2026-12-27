@@ -10,3 +10,5 @@
    same file. Must load AFTER picker.css to win the poster-fit cascade. */
 @import "./picker-select.css";
 @import "./tweaks-overrides.css";
+/* sizes for every window: must stay last */
+@import "./responsive.css";

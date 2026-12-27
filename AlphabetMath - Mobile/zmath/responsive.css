@@ -1,0 +1,138 @@
+/* Responsive layout: Home, Library, side bar, top bar and Notebook at every window size.
+   Loaded LAST in styles.css, because it adjusts rules from the files before it.
+   The sizes it reads (--side-w, --rail-k, --bar-k) come from screen-size.js. */
+
+/* ---- HOME: July sizes ---- */
+.lab-spot .scr[data-layout="home"][data-screenfit="poster"] .hhead { padding: 0 24px; }
+
+/* short windows: the tiles stay big and the tray scrolls, like the Library */
+.lab-spot .scr[data-layout="home"] > .ghost { z-index: 0; }
+.lab-spot .scr[data-layout="home"][data-screenfit="poster"] .hwrap.scrolls {
+  justify-content: flex-start; padding: 12px 0 14px;
+  overflow: hidden auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: rgba(70,90,130,0.18) transparent; }
+.lab-spot .scr[data-layout="home"] .hwrap.scrolls .hshelf { flex: none; }
+
+/* the λ sits a little more to the right in its circle (user, 2026-12-26): it was 0.8px,
+   now about 2.3px, in em so it keeps its place when the closed side bar resizes the logo */
+.profile .ava-lambda { transform: translate(0.075em, 0.026em); }
+
+/* ---- MAIN TRAY (Home, Library, Lab): the real, wide shadow, with a nested border radius
+   (user, 2026-12-26). .stage used to cut it in a straight line 8px from the tray. Now it
+   ends 8px out on the left and the bottom, in a round corner that wraps the tray's own:
+   outer radius = tray radius + gap = 34 + 8 = 42. The right side has no shadow (user):
+   there the cut sits on the tray's edge, and the bottom band thins out to nothing
+   around the bottom right corner. ---- */
+.stage:has(.lab-spot) { overflow: visible; min-width: 0; }
+.lab-spot .scr { --gap: 8px; --out: calc(34px + var(--gap));
+  clip-path: inset(calc(-1 * var(--gap)) 0 calc(-1 * var(--gap)) calc(-1 * var(--gap))
+    round var(--out) 34px 34px var(--out) / var(--out)); }
+
+/* ---- LIBRARY: as many whole tiles per row as fit, and the tray scrolls ---- */
+.lab-spot .scr[data-layout="topics"][data-screenfit="poster"] .tgrid {
+  grid-template-columns: repeat(var(--cols, 4), 218px);
+  gap: 22px 20px; padding: 44px 0 32px;
+  overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+.lab-spot .scr[data-layout="topics"] .tgrid::-webkit-scrollbar { display: none; }
+/* the 4 invisible tiles after the last one: they only make room to scroll */
+.lab-spot .scr[data-layout="topics"] .tile-room { aspect-ratio: 218 / 158; visibility: hidden; }
+/* the tray's own scroll bar, in the style of the side bar's pull handle */
+.tray-bar { position: absolute; z-index: 6; top: 40px; bottom: 40px; right: 3px; width: 16px; }
+.tray-bar span { display: block; width: 16px; cursor: grab; touch-action: none; }
+.tray-bar span::before { content: ""; display: block; width: 5px; height: 100%; margin: 0 auto;
+  border-radius: 999px; background: rgba(70,90,130,0.42); box-shadow: 0 0 0 1.5px rgba(255,255,255,0.75);
+  transition: background .15s, width .15s; }
+.tray-bar span:hover::before, .tray-bar span:active::before { width: 7px; background: var(--wii-ink-2); }
+.tray-bar span:active { cursor: grabbing; }
+
+/* two tiles do not fit side by side: keep both and scroll sideways as well */
+.lab-spot .scr[data-layout="topics"][data-screenfit="poster"] .tgrid.sideways {
+  justify-content: start; padding-left: 24px; padding-right: 24px; overflow: auto; }
+
+/* ---- small letter labels, back to July size (the picked tile keeps the big one) ---- */
+.lab-spot .scr[data-layout="home"][data-screenfit="poster"] .ptile.fc:not(.sel) .psym,
+.lab-spot .scr[data-layout="topics"][data-screenfit="poster"] .ptile.fc:not(.sel) .psym {
+  top: 6px; left: 6px; min-width: 34px; height: 28px; padding: 0 7px;
+  font-size: 0.78rem; border-radius: 11px 6px 12px 6px; }
+
+/* ---- TOP BAR: title left, clock right, at every width ---- */
+@media (max-width: 720px) {
+  .topics-hero { flex-wrap: nowrap; }
+  .th-pill { order: 0; }
+}
+/* when the bar itself is too short for both, the date goes first, then the little
+   clock drawing. The time only goes on the Notebook page, whose title is the longest. */
+.topics-hero { container-type: inline-size; }
+.th-eyebrow { white-space: nowrap; }
+@container (max-width: 365px) { .th-pill .sep, .th-pill .date { display: none; } }
+@container (max-width: 290px) {
+  .th-pill { padding-left: 14px; padding-right: 14px; }
+  .th-pill .g, .notes-screen .th-pill { display: none; }
+}
+/* narrow window with the side bar open: no room for the title and the time together */
+@container (max-width: 238px) { .th-pill { display: none; } }
+
+/* the top bar keeps its normal size in short windows (--bar-k never goes under 0.97) */
+.topics-hero { zoom: var(--bar-k, 1); }
+.notes-screen:not(.reading) .notes-tray { margin-top: calc(16px * var(--bar-k, 1)); }
+
+/* ---- BIG MONITORS: the top bar and tray use the whole width ---- */
+html[data-fit="fluid"] .stage-inner { max-width: none; }
+/* the side bar's icons are zoomed there, but its top and bottom edges still line up with the tray */
+.rail { zoom: var(--rail-k, 1); padding-top: calc(18px / var(--rail-k, 1)); padding-bottom: calc(18px / var(--rail-k, 1)); }
+
+/* ---- SIDE BAR, closed: as wide as the top bar is tall, at every size. In a short
+   window neither one gets thinner, and the side bar scrolls.
+   --side-w comes from screen-size.js; dividing by --rail-k undoes the zoom above.
+   The 24px is the empty space beside it (12 left, 12 right). ---- */
+.rail:not(.open) { --thick: calc(var(--side-w, 81.5px) / var(--rail-k, 1));
+  --pill: min(66px, calc(var(--thick) - 10px));
+  min-width: calc(var(--thick) + 24px); }
+.rail:not(.open) .rail-scroll { padding-left: 0; padding-right: 0; gap: calc(72px - var(--pill)); }
+.rail:not(.open) .nav-item { width: var(--pill); height: var(--pill); padding: 0; }
+/* the logo: the square, its corners and the round logo inside all scale together, so it
+   always looks like the normal one (64 square, 18 corners, 46 circle, 31 letter) */
+.rail:not(.open) .profile { --sq: calc(var(--pill) - 2px); width: var(--sq); height: var(--sq);
+  padding: 0; border-radius: calc(var(--sq) * 18 / 64); }
+.rail:not(.open) .profile .ava { width: calc(var(--sq) * 46 / 64); height: calc(var(--sq) * 46 / 64); }
+.rail:not(.open) .profile .ava-lambda { font-size: calc(var(--sq) * 31 / 64); }
+
+/* ---- SIDE BAR in short windows: the icons scroll inside it ---- */
+.rail-panel { min-height: 0; }
+.rail-scroll { flex: 1 1 auto; min-height: 0; align-self: stretch; margin: -18px -10px; padding: 18px 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rail.open .rail-scroll { align-items: stretch; }
+.rail-scroll > * { flex-shrink: 0; }
+.rail-scroll.can { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+  border-radius: inherit; --fade-up: 0px; --fade-down: 0px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 var(--fade-up), #000 calc(100% - var(--fade-down)), transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 var(--fade-up), #000 calc(100% - var(--fade-down)), transparent 100%); }
+.rail-scroll.can::-webkit-scrollbar { display: none; }
+.rail-scroll.up { --fade-up: 40px; }
+.rail-scroll.down { --fade-down: 40px; }
+
+/* ---- CONTACT page: long names wrap instead of running past the card ---- */
+.link-card .link-tx { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---- "Please rotate" message: by device, not by window shape ---- */
+html[data-device="ok"] #rotate-guard { display: none; }
+html[data-device="ok"] body:has(#rotate-guard) #root { display: block; }
+html[data-device="upright"] #rotate-guard { display: flex; position: fixed; inset: 0; z-index: 99999;
+  align-items: center; justify-content: center; padding: 32px;
+  background: linear-gradient(155deg, #1a2236, #0e1422); }
+html[data-device="upright"] body:has(#rotate-guard) #root { display: none; }
+
+/* ---- NOTEBOOK in split screen: label and date go under the title, and the
+   exercises go under the article (side by side they squeeze the answer box away) ---- */
+.notes-tray { container: notes / inline-size; }
+@container notes (max-width: 560px) {
+  .note-row { flex-wrap: wrap; gap: 8px 12px; }
+  .note-row .nt { flex: 1 1 calc(100% - 50px); }
+  .note-row .badge2 { margin-left: 50px; }
+  .notes-reader-pane .reader-scroll { padding: 22px 24px 32px; }
+  .reader-grid { grid-template-columns: minmax(0, 1fr); }
+  .reader-main { padding-right: 0; }
+  .reader-rail { border-left: 0; padding-left: 0; margin-top: 28px;
+    border-top: 1.5px solid var(--wii-ink); padding-top: 24px; }
+}
+@container notes (max-width: 360px) { .note-row .badge2 { margin-left: 0; } }

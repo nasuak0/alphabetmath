@@ -5,7 +5,8 @@ import { ZMATH_COMPOSED } from "./tile-covers.js";
 import { ZMATH_PByID, ZMATH_TByID, NOTE_GLYPH } from "./data.js";
 import { ZFIGURES } from "./figures-registry.js";
 import "./figures.jsx";   // side-effect: registers the 8 note figures into ZFIGURES
-const { useState, useEffect, useRef } = React;
+import { railNow, followTopBar } from "./screen-size.js";
+const { useState, useEffect, useLayoutEffect, useRef } = React;
 
 /* gradient helpers from a topic */
 const grad = (t) => ({ '--c1': t.grad[0], '--c2': t.grad[1] });
@@ -54,12 +55,42 @@ const NAV = [
    Home-only homeIconFinish override are retired. */
 function Sidebar({ page, setPage, searchInRail, onSearch, capsuleDepth = 'raised', homeMaterial = 'grey', iconFinish = 'flat' }) {
   const NavIcon = CapsuleIcon;
-  const COLLAPSED = 90, EXPANDED = 248, MID = (COLLAPSED + EXPANDED) / 2;
+  /* closed, responsive.css sets the width (the top bar's normal height), so 40 is only a floor */
+  const COLLAPSED = 40, EXPANDED = 248, MID = 169;
   const [open, setOpen] = useState(false);
   const [w, setW] = useState(null);          // live width while dragging (px) or null
   const drag = useRef(null);                  // { startX, startW, curW, moved }
+  /* the closed side bar is as wide as the top bar is tall */
+  useLayoutEffect(followTopBar, [page]);
 
   useEffect(() => { document.body.classList.toggle('rail-open', open); }, [open]);
+
+  /* in a short window the logo and icons scroll inside the side bar. "up" and
+     "down" say if anything is hidden that way; responsive.css fades that edge. */
+  const listRef = useRef(null);
+  const [hid, setHid] = useState({ can: false, up: false, down: false });
+  const look = () => {
+    const el = listRef.current; if (!el) return;
+    const extra = el.scrollHeight - el.clientHeight, can = extra > 2;
+    const next = { can, up: can && el.scrollTop > 2, down: can && el.scrollTop < extra - 2 };
+    setHid(h => (Object.keys(next).every(n => h[n] === next[n]) ? h : next));
+  };
+  useEffect(() => {
+    look();
+    const ro = new ResizeObserver(look);
+    ro.observe(listRef.current);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(look, [open]);
+  /* the page you are on is always one of the icons you can see */
+  useEffect(() => {
+    const el = listRef.current, on = el && el.querySelector('.nav-item.on');
+    if (!on || !hid.can) return;
+    const k = railNow();
+    const box = el.getBoundingClientRect(), b = on.getBoundingClientRect(), edge = 40 * k;
+    if (b.bottom > box.bottom - edge) el.scrollTop += (b.bottom - box.bottom + edge) / k;
+    else if (b.top < box.top + edge) el.scrollTop -= (box.top + edge - b.top) / k;
+  }, [page, hid.can, open]);
 
   // (Z)math rank wheel — 26 tiers, Rank Z (baseline) → Rank A (ultimate)
   const [rank, setRank] = useState(0);
@@ -75,14 +106,14 @@ function Sidebar({ page, setPage, searchInRail, onSearch, capsuleDepth = 'raised
 
   const onDown = (e) => {
     e.preventDefault();
-    const startW = open ? EXPANDED : COLLAPSED;
+    const startW = open ? EXPANDED : e.currentTarget.closest('.rail').getBoundingClientRect().width / railNow();
     drag.current = { startX: e.clientX, startW, curW: startW, moved: 0 };
     setW(startW);
     e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onMove = (e) => {
     const d = drag.current; if (!d) return;
-    const dx = e.clientX - d.startX;
+    const dx = (e.clientX - d.startX) / railNow();
     d.moved = Math.max(d.moved, Math.abs(dx));
     d.curW = Math.max(COLLAPSED, Math.min(EXPANDED, d.startW + dx));
     setW(d.curW);
@@ -101,6 +132,8 @@ function Sidebar({ page, setPage, searchInRail, onSearch, capsuleDepth = 'raised
   return (
     <aside className={'rail' + (open ? ' open' : '') + (w != null ? ' dragging' : '')} style={{ flexBasis: railW + 'px' }}>
       <div className="rail-panel">
+        {/* everything but the pull handle can scroll */}
+        <div ref={listRef} onScroll={look} className={'rail-scroll' + (hid.can ? ' can' : '') + (hid.up ? ' up' : '') + (hid.down ? ' down' : '')}>
         <div className="profile">
           <span className="ava"><span className="ava-lambda">&lambda;</span></span>
           <div>
@@ -128,6 +161,7 @@ function Sidebar({ page, setPage, searchInRail, onSearch, capsuleDepth = 'raised
           </button>
         ))}
         <div className="rail-foot">© 2026 Nana</div>
+        </div>
         <div className="rail-grip" title="Drag right to expand"
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <span></span>
