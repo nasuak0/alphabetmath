@@ -180,7 +180,7 @@ const { romeoAndJuliet } = await import("./calculus-romeo-juliet.js?v=" + Date.n
 const PICKS = {
   lovers: { name: "Two lovers", about: "Romeo and Juliet: two waves that chase each other, with even bars under Juliet", art: romeoAndJuliet() },
   wavy: { name: "Two waves", about: "A wave and its slope, drawn from the real formulas", art: WAVES },
-  now: { name: "Current", about: "Number 1, the blocks of the website's tile, in gold", art: `<use href="${NUMBER_ONE}"/>` },
+  now: { name: "Number 1", about: "The blocks that were the website's tile until 2027-01-01, in gold", art: `<use href="${NUMBER_ONE}"/>` },
   one: { name: "Number 1", art: numberOne }, // the website's own tile, with the two colors above
   /* "can you make the current calc tile like this again" (user, 2026-12-27, with a picture of Short blocks from calculus-white-in-shade.html, before it was filled): only the short blocks, in the light honey
      of that picture, white everywhere else (90% white) = softBlocks(null, "pick-short"). Then the repeating echo (see echo). The demo starts on it */

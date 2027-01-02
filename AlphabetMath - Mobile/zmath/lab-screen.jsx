@@ -29,7 +29,7 @@ const LAB_ART = {
    defs injected globally on import). Selected cart uses the cart-composed def
    (words baked in); minis + ghosts use the wordless art def underneath it. */
 const COMPOSED_ART_ONLY = {
-  algebra: '#alg-rc2-cover', geometry: '#geo-cart-wide', calculus: '#cal-cover',
+  algebra: '#alg-rc2-cover', geometry: '#geo-cart-wide', calculus: '#cal-lovers-cart',
   linalg: '#la-spiral-cover', numberth: '#nt-cover', prob: '#prob-cover',
   analysis: '#an-cover', logic: '#lg-cover',
 };
@@ -65,12 +65,11 @@ function miniCoverSvg(p) {
     (p.topic === 'geometry' ? GEO_FIT : '<use href="' + COMPOSED_ART_ONLY[p.topic] + '"' + tf + '></use>') + '</svg>';
 }
 function ghostSvg(p) {
-  /* ghost = same composed art as the cartridge, except where the topic has its own
-     tile drawing (geometry's pinwheel), so it matches the Home and Library ghosts */
+  /* ghost = the topic's big background drawing, the same one as on Home and in the Library */
   const tf = p.topic === 'linalg' ? ' transform="' + LA_SPIN + '"' : '';
   /* labArtView = optional viewBox for this ghost; a bigger box draws it smaller */
   const view = ZMATH_COMPOSED[p.topic].labArtView || '0 0 200 200';
-  return '<svg viewBox="' + view + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="' + (ZMATH_COMPOSED[p.topic].tileArt || COMPOSED_ART_ONLY[p.topic]) + '"' + tf + '></use></svg>';
+  return '<svg viewBox="' + view + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="' + (ZMATH_COMPOSED[p.topic].tileArt || ZMATH_COMPOSED[p.topic].art) + '"' + tf + '></use></svg>';
 }
 
 /* rail column offset so the selected cartridge sits at mid-screen */
@@ -85,7 +84,7 @@ function colOffset(selIdx, midY) {
 }
 
 export function LabSpotlight({ onOpen }) {
-  const [selId, setSelId] = uS('p7'); /* boot on the BOTTOM-MOST cartridge (Riemann sum) — user browses upward; Lab only */
+  const [selId, setSelId] = uS('p4'); /* the Lab opens on the Calculus cartridge, Heat Equation (user, 2027-01-01); Lab only */
   const [ringOn, setRingOn] = uS(true); /* Lab shows the selection ring on arrival */
   const [dOpen, setDOpen] = uS(false);
   const [fit, setFit] = uS({ scale: 1, cw: 980, ch: 612 });
@@ -165,10 +164,11 @@ export function LabSpotlight({ onOpen }) {
                 const h = on ? RAIL.bg : RAIL.sm;
                 const topic = ZMATH_TByID[p.topic];
                 const art = LAB_ART[p.topic];
+                const frame = ZMATH_COMPOSED[p.topic].frame || topic.grad;
                 return (
                   <div key={p.id} className={'ptile cart fc' + (on ? ' sel' : '')} data-id={p.id}
                        onClick={() => onTile(p)}
-                       style={{ '--c1': topic.grad[0], '--c2': topic.grad[1], '--deep': art.deep,
+                       style={{ '--c1': frame[0], '--c2': frame[1], '--deep': art.deep,
                                 width: Math.round(h * 1.9) + 'px', height: h + 'px' }}>
                     <span className="pring"></span>
                     <div className="pcard">

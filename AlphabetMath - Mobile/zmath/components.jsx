@@ -326,7 +326,7 @@ function Modal({ entry, onClose }) {
   const topic = isProj ? ZMATH_TByID[data.topic] : data;
   /* a topic with its own tile drawing (geometry) shows all of it, fitted to the cover,
      in its topic pop-up and in its cartridges' pop-ups alike */
-  const tileArt = ZMATH_COMPOSED[topic.id].tileArt;
+  const look = ZMATH_COMPOSED[topic.id], tileArt = 'popArt' in look ? look.popArt : look.tileArt; /* popArt: see tile-covers.js */
   return (
     <div className={'scrim' + (open ? ' open' : '')} onClick={onClose}>
       <div className={'modal' + (shake ? ' shake' : '')} onClick={ev => ev.stopPropagation()} style={grad(topic)}>

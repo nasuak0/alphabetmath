@@ -1,3 +1,5 @@
+/* ON THE WEBSITE SINCE THE EVENING OF 2027-01-01 ("website too", user): zmath/tile-covers.js. The demo does not load this file anymore.
+   It stays here for its older versions and its notes. */
 /* DEMO: the big faded background of Algebra (Menu, Library, Lab). Geometry's is at the end of geometry-look.js.
    The tile, the cartridge and the pop-up stay as they are (popArt: null = the pop-up's usual drawing).
    The real app is not changed. To go back, delete this file's line in components.jsx and its name in index.html. */

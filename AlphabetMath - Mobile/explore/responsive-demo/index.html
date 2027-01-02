@@ -100,18 +100,11 @@ const BARE_SHIMS = {
 const BARE = /(\bfrom\s*|\bimport\s*)(["'])(react|react-dom|react-dom\/client)\2/g;
 /* the swap list: ask for the real file, get the demo's version */
 const SWAP = {};
-for (const f of ["picker-screens.jsx", "components.jsx", "screen-size.js", "geometry-look.js", "background-look.js", "calculus-look.js", "calculus-real-waves.js", "calculus-romeo-juliet.js"])
+for (const f of ["picker-screens.jsx", "components.jsx", "screen-size.js", "calculus-look.js", "calculus-real-waves.js", "calculus-romeo-juliet.js"])
   SWAP[new URL("../../zmath/" + f, location.href).href] = new URL(f, location.href).href;
-/* small changes in a borrowed file, in the demo only: the Lab opens on the Calculus cartridge (p4, Heat Equation)
-   and not on Riemann sum (p7) ("in lab set the calc cart as the main selected one", user, 2027-01-01), and the
-   Calculus cartridge has the golden frame and the "Two lovers" drawing of the tile (calculus-look.js). The Lab's big background
-   keeps the website's blocks ("keep the block background design", user, 2027-01-01). Each line is [text, new text] */
-const PATCH = { [new URL("../../zmath/lab-screen.jsx", location.href).href]: [
-  ["uS('p7')", "uS('p4')"],
-  ["calculus: '#cal-cover'", "calculus: '#cal-lovers-cart'"],
-  ["(ZMATH_COMPOSED[p.topic].tileArt || COMPOSED_ART_ONLY[p.topic])", "(p.topic === 'calculus' ? '#cal-cover' : ZMATH_COMPOSED[p.topic].tileArt || COMPOSED_ART_ONLY[p.topic])"],
-  ["'--c1': topic.grad[0], '--c2': topic.grad[1]", "'--c1': (ZMATH_COMPOSED[p.topic].frame || topic.grad)[0], '--c2': (ZMATH_COMPOSED[p.topic].frame || topic.grad)[1]"],
-] };
+/* small changes in a borrowed file, in the demo only: { address: [[text, new text], ...] }. It is empty now: the Lab's changes
+   (it opens on the Calculus cartridge, golden frame, "Two lovers") are on the website since 2027-01-01 */
+const PATCH = {};
 async function loadGraph(entryUrl) {
   const cache = new Map();                                   // absUrl -> blobUrl
   const RELATIVE = /(\bfrom\s*|\bimport\s*)(["'])(\.[^"']+)\2/g;

@@ -1,3 +1,5 @@
+/* ON THE WEBSITE SINCE THE EVENING OF 2027-01-01 ("website too", user): zmath/tile-covers.js. The demo does not load this file anymore.
+   It stays here for its older versions and for the draft pages that use it. */
 /* DEMO: the Geometry TILE is "L" and the CARTRIDGE is "number 1 flipped", the designs and colors the user
    chose (2026-12-27). Only the two drawings are replaced: the frames, grid, words and faded backgrounds
    stay as they are. Both are one solid orange, no gradient (user, 2026-12-27). (Since 2027-01-01 both have a light to dark gradient again: TILE_GRADIENT and CART_GRADIENT.) The cartridge's drawing is shared, so it changes on Home and in the Lab together.

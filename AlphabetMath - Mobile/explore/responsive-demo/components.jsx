@@ -7,9 +7,7 @@ import { ZMATH_PByID, ZMATH_TByID, NOTE_GLYPH } from "./data.js";
 import { ZFIGURES } from "./figures-registry.js";
 import "./figures.jsx";   // side-effect: registers the 8 note figures into ZFIGURES
 import { railNow, followTopBar } from "./screen-size.js"; /* DEMO: */
-import "./geometry-look.js"; /* DEMO: the Geometry tile and cartridge */
-import "./background-look.js"; /* DEMO: the big faded background of Algebra */
-import "./calculus-look.js"; /* DEMO: the golden colors of the Calculus tile and cartridge */
+import "./calculus-look.js"; /* DEMO: older Calculus drawings, for the Tweak panel */
 const { useState, useEffect, useLayoutEffect, useRef } = React;
 
 /* gradient helpers from a topic */
@@ -330,7 +328,7 @@ function Modal({ entry, onClose }) {
   const topic = isProj ? ZMATH_TByID[data.topic] : data;
   /* a topic with its own tile drawing (geometry) shows all of it, fitted to the cover,
      in its topic pop-up and in its cartridges' pop-ups alike */
-  const look = ZMATH_COMPOSED[topic.id], tileArt = 'popArt' in look ? look.popArt : look.tileArt; /* DEMO: popArt, see geometry-look.js and background-look.js */
+  const look = ZMATH_COMPOSED[topic.id], tileArt = 'popArt' in look ? look.popArt : look.tileArt; /* popArt: see tile-covers.js */
   return (
     <div className={'scrim' + (open ? ' open' : '')} onClick={onClose}>
       <div className={'modal' + (shake ? ' shake' : '')} onClick={ev => ev.stopPropagation()} style={grad(topic)}>

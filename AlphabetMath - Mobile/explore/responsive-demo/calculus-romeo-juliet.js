@@ -5,7 +5,9 @@
    The drawing: one full turn is 160 wide. On the tile a wave is 40 high, on the cartridge 28, and the middle line is at y 90. Each time one wave is at its top or its valley,
    the other one crosses the middle line. Full dots, hollow dots and dashed lines showed these moments at first; "remove the dots and the dotted line" (user,
    the same evening). There was also a faint grid with squares of 20; then "remove the grid" (user). The inside is white now, with only the waves and the bars.
-   The waves go over and under each other like a braid. Waves, not the circle that usually goes with this model: no round designs for Calculus (user). Used by calculus-romeo-juliet.html and, since the same evening ("add it to the demo"), by the demo (the tile: calculus-picks.js, the cartridge: calculus-look.js). The real app (zmath/) is not changed. */
+   The waves go over and under each other like a braid. Waves, not the circle that usually goes with this model: no round designs for Calculus (user). Used by calculus-romeo-juliet.html and, since the same evening ("add it to the demo"), by the demo (the tile: calculus-picks.js).
+   THE WEBSITE HAS THIS DRAWING since the same evening ("website too", user): #cal-lovers and #cal-lovers-cart in zmath/tile-covers.js are made by this file.
+   A change here changes only the demo's tile and the draft page, until it is put in zmath/tile-covers.js again. */
 const PI = Math.PI, f = (v) => +v.toFixed(2);
 const TURN = 160, START = 60, K = 2 * PI / TURN;   // START = where Juliet is at her top
 const juliet = ({ middle, tall }) => ({ y: (x) => middle - tall * Math.cos(K * (x - START)), slope: (x) => tall * K * Math.sin(K * (x - START)) });

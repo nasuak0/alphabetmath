@@ -140,7 +140,7 @@ function useFit(stageRef, poster, fitPoster) {
 /* the study's flat molded tile: gradient rim (::before via .fc), white card,
    composed cover, nested corner badge */
 function FlatTile({ t, w, h, sel, art, onClick }) {
-  const grad = (ZMATH_COMPOSED[t.id] || {}).frame || t.grad; /* DEMO: a topic can have its own frame colors (calculus-look.js) */
+  const grad = (ZMATH_COMPOSED[t.id] || {}).frame || t.grad; /* a topic can have its own frame colors (tile-covers.js) */
   return (
     <div className={'ptile fc' + (sel ? ' sel' : '')} onClick={onClick}
          style={{ '--c1': grad[0], '--c2': grad[1], '--deep': PICKER_ART[t.id].deep, ...(w ? { width: w + 'px', height: h + 'px' } : {}) }}>
@@ -356,7 +356,7 @@ function libraryEnd(ch, cols) {
   return LIB_END + Math.max(0, ch + LIB_MOVE - list);
 }
 /* the small bar on the right is gone ("in library can you remove the big scroll on the right side", user, 2027-01-01);
-   the tray still scrolls. The bar's code is in zmath/picker-screens.jsx (TrayScrollBar) */
+   the tray still scrolls. Since the same evening the website does not have it either */
 export function TopicsTray({ onOpen, fit }) {
   const poster = fit === 'poster';
   const [sel, setSel] = uS('numberth'); /* boot ringed on the Number Theory tile */
