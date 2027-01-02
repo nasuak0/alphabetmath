@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile: a smooth wave on a square wave</title>
+<!-- Draft (user, 2027-01-01): "look closely at our other tile designs and then generate a calc design that looks similar, using references from the internet",
+     with three pictures of a smooth wave on a square wave and on a zigzag wave. One new Calculus tile, and below it the other topics' tiles to compare.
+     Drawing: calculus-smooth-sharp.js. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-content: center; justify-items: center; gap: 22px; overflow: auto; }
+  .row { display: flex; justify-content: center; gap: 22px; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 2); }
+  #others .ptile.fc { zoom: var(--small, .8); }
+</style>
+</head>
+<body>
+<div class="row" id="tiles"></div>
+<div class="row" id="others"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  await import("./calculus-look.js?v=" + Date.now());
+  const { square, INK } = await import("./calculus-smooth-sharp.js?v=" + Date.now());
+  const words = document.getElementById("cal-tile-composed").innerHTML.replace(/<use[^>]*>(<\/use>)?/, "");
+  const tile = (drawing, sym, [c1, c2, deep], label) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${drawing}</svg></div></div><div class="psym"><span>${sym}</span></div></div></div></div>`;
+  const GOLD = ["#ffc02e", "#ea9a00", "180,110,5"];
+  document.body.insertAdjacentHTML("afterbegin", INK);
+  document.getElementById("tiles").innerHTML = tile(square() + words, "Ca", GOLD, "Calculus tile: a smooth wave on a square wave");
+  document.getElementById("others").innerHTML = [["geo", "Ge", ["#ffac5e", "#e0702a", "150,70,20"]], ["nt", "Nt", ["#2fd3b0", "#159c7e", "15,100,80"]], ["prob", "Pr", ["#a06ee0", "#6a36b5", "80,40,140"]], ["lg", "Lo", ["#f0686b", "#c23035", "140,30,35"]]]
+    .map(([id, sym, colors]) => tile(`<use href="#${id}-tile-composed"/>`, sym, colors, sym)).join("");
+  /* one big tile and four small ones below, as big as the page allows */
+  const fit = () => {
+    const k = Math.max(0.8, Math.min((innerWidth - 110) / (218 * 1.6), (innerHeight - 70) / (152 * 1.4), 5));
+    document.body.style.setProperty("--k", k); document.body.style.setProperty("--small", k * 0.4);
+  };
+  fit(); addEventListener("resize", fit);
+</script>
+</body>
+</html>

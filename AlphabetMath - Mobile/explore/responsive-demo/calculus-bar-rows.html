@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile: 4 rows with wide bars</title>
+<!-- Draft: "can you remake 4 rows using the block/bar idea, but remove the grid after" (user, 2027-01-01). The new tile is large, the old one is small
+     below it. The new drawing is fourRows() in calculus-bar-tiles.js, the old one comes from the demo's panel (calculus-picks.js).
+     Nothing here changes the app. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  #tiles { display: grid; justify-items: center; gap: 22px; padding: 20px; margin: 0; }
+  figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+  figcaption { font: 600 15px/20px var(--font-ui, Inter, sans-serif); color: #4b4453; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 1.6); --c1: #ffc02e; --c2: #ea9a00; --deep: 180,110,5; }
+  #calculus-picks { visibility: hidden; } /* the demo's panel is only here for its drawing of the old tile */
+</style>
+</head>
+<body>
+<div id="tiles"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  await import("./calculus-look.js?v=" + Date.now());
+  const words = [...document.querySelectorAll("#cal-tile-composed > text")].map((t) => t.outerHTML).join("");
+  const { fourRows } = await import("./calculus-bar-tiles.js?v=" + Date.now());
+  await import("./calculus-picks.js?v=" + Date.now());
+  const old = document.querySelector('#calculus-picks [data-pick="short"] svg').innerHTML;
+  const tile = (drawing, label) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile: ${label}">${drawing}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  const TILES = [["4 rows with wide bars", fourRows(), 1], ["4 rows before", old, 0.5]];
+  /* the new tile as large as the page allows, the old one half as large */
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.9, Math.min((innerWidth - 60) / 218, (innerHeight - 40 - 22 - 56) / (152 * 1.5), 4) * 0.98));
+  fit(); addEventListener("resize", fit);
+  document.getElementById("tiles").innerHTML = TILES.map(([name, drawing, size]) => `<figure><div style="--part:${size}">${tile(drawing, name)}</div><figcaption>${name}</figcaption></figure>`).join("");
+  for (const box of document.querySelectorAll("[style*='--part']")) box.querySelector(".ptile").style.zoom = `calc(var(--k) * ${box.style.getPropertyValue("--part")})`;
+</script>
+</body>
+</html>

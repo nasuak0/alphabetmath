@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile: falling bars with 4 rows</title>
+<!-- Draft: "could you use our bar/block idea to redraw it" (user, 2027-01-01). It = calculus-band.html (a line, a soft band and dots). Here with the wide
+     bars of calculus-bars.html, and without the smooth curve ("no curve line, just the bars"). Then "can you remove the dots, keep it the same, and add the
+     four wave design at the bottom": no dots, and the 4 rows of calculus-bars.html below the band.
+     Then, with a picture of the left tile (one block per bar) and of the two bar tiles: "I like this version, but can you make it more like the second image while
+     still keeping the original design": the same falling line, and the rows start right under it. 1 = the blocks stay on top of the line, 2 = only the rows.
+     Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  #tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 24px; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 2); --c1: #ffc02e; --c2: #ea9a00; --deep: 180,110,5; }
+</style>
+</head>
+<body>
+<div id="tiles"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  await import("./calculus-look.js?v=" + Date.now());
+  const { falling, INK } = await import("./calculus-bar-tiles.js?v=" + Date.now());
+  const words = document.getElementById("cal-tile-composed").innerHTML.replace(/<use[^>]*>(<\/use>)?/, "");
+  const tile = (drawing, label) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${drawing}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  /* two tiles next to each other, as big as the page allows */
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 110) / 2 / 218, (innerHeight - 60) / 152, 5)));
+  fit(); addEventListener("resize", fit);
+  document.getElementById("tiles").innerHTML = tile(INK + falling(true), "Calculus tile: falling bars, blocks on top and 4 rows") + tile(falling(false), "Calculus tile: falling bars and 4 rows");
+</script>
+</body>
+</html>

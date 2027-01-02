@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile: line, band and dots</title>
+<!-- Draft: "could you do something like this for calculus" (user, 2027-01-01, with a picture of a wave, a line of straight pieces, a soft band and dots).
+     Our own drawing in the Amber gold style, without numbers or axes. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  #tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 24px; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 2); --c1: #ffc02e; --c2: #ea9a00; --deep: 180,110,5; }
+</style>
+</head>
+<body>
+<div id="tiles"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  await import("./calculus-look.js?v=" + Date.now());
+  const words = document.getElementById("cal-tile-composed").innerHTML.replace(/<use[^>]*>(<\/use>)?/, "");
+  const f2 = (v) => +v.toFixed(2);
+  /* One sine wave across the tile, MIDDLE = its middle line, TALL = its height up and down. Above the words, and the line passes under the badge. */
+  const MIDDLE = 96, TALL = 40, up = (v) => f2(MIDDLE - TALL * v);
+  /* Real math, computed with SymPy: the wave is sin(2*pi*x/200). Each dot is a measurement: the wave plus our own small error. The line is the best
+     guess from the dots alone (Gaussian process, length 42, error 0.25), and the band is that guess plus and minus 1.5 standard deviations.
+     [x, dot, line, half of the band]; the first and the last are outside the tile. */
+  const DATA = [[-16.67, -0.653, -0.479, 0.493], [16.67, 0.659, 0.424, 0.487], [50.0, 0.622, 0.824, 0.487], [83.33, 0.742, 0.496, 0.487], [116.67, -0.626, -0.447, 0.487], [150.0, -0.833, -0.854, 0.487], [183.33, -0.458, -0.473, 0.487], [216.67, 0.15, 0.222, 0.493]];
+  const wave = (x) => Math.sin(x / 100 * Math.PI);
+  const path = (points) => "M" + points.map(([x, v]) => `${f2(x)} ${up(v)}`).join("L");
+  const curve = path(Array.from({ length: 113 }, (_, i) => [i * 2 - 12, wave(i * 2 - 12)]));
+  const grid = (() => { let d = ""; for (let x = 0; x <= 200; x += 25) d += `M${x} 20V180`; for (let y = MIDDLE - 75; y < 180; y += 25) d += `M-6 ${y}H206`; return d; })();
+  function band(data) {
+    const over = data.map(([x, , line, half]) => [x, line + half]), under = data.map(([x, , line, half]) => [x, line - half]).reverse();
+    return `<defs>
+        <linearGradient id="band-line" gradientUnits="userSpaceOnUse" x1="0" y1="55" x2="0" y2="135"><stop offset="0" stop-color="#f9b520"/><stop offset="1" stop-color="#ea9a00"/></linearGradient>
+        <linearGradient id="band-soft" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="150"><stop offset="0" stop-color="#fff0c6"/><stop offset="1" stop-color="#ffe6ae"/></linearGradient></defs>
+      <rect x="-6" y="-6" width="212" height="212" fill="#fff"/>
+      <path d="${grid}" fill="none" stroke="#ffc02e" stroke-opacity=".42" stroke-width="1.1"/>
+      <path d="${path([...over, ...under])}Z" fill="url(#band-soft)" stroke="url(#band-soft)" stroke-width="3" stroke-linejoin="round"/>
+      <path d="${curve}" fill="none" stroke="#ffc847" stroke-width="3" stroke-linecap="round"/>
+      <path d="${path(data.map(([x, , line]) => [x, line]))}" fill="none" stroke="url(#band-line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      ${data.filter(([x]) => x > 0 && x < 200).map(([x, dot]) => `<circle cx="${x}" cy="${up(dot)}" r="4.6" fill="#ea9a00" stroke="#fff" stroke-width="1.6"/>`).join("")}`;
+  }
+  /* the second tile: dots exactly on the wave (hilltop, middle, valley), and straight lines from dot to dot */
+  const exact = [-50, 0, 50, 100, 150, 200, 250].map((x) => [x, wave(x), wave(x), 0.43]);
+  const tile = (drawing, label) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${drawing}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  /* two tiles next to each other, as big as the page allows */
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 110) / 2 / 218, (innerHeight - 60) / 152, 5)));
+  fit(); addEventListener("resize", fit);
+  document.getElementById("tiles").innerHTML = tile(band(DATA), "Calculus tile: line, band and dots") + tile(band(exact), "Calculus tile: dots on the wave");
+</script>
+</body>
+</html>

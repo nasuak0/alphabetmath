@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile: Romeo and Juliet</title>
+<!-- Draft: "use this idea for a calc design", with a picture of the Romeo and Juliet model (user, 2027-01-01).
+     The drawing and its formulas are in calculus-romeo-juliet.js. The demo uses the same drawing (calculus-picks.js). The app is not changed. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 1.6); --c1: #ffc02e; --c2: #ea9a00; --deep: 180,110,5; }
+</style>
+</head>
+<body>
+<div id="tile"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  await import("./calculus-look.js?v=" + Date.now());
+  const { romeoAndJuliet } = await import("./calculus-romeo-juliet.js?v=" + Date.now());
+  const words = document.getElementById("cal-tile-composed").innerHTML.replace(/<use[^>]*>(<\/use>)?/, "");
+  document.getElementById("tile").innerHTML = `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile: Romeo and Juliet">${romeoAndJuliet()}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  const fit = () => document.body.style.setProperty("--k", Math.max(1, Math.min((innerWidth - 80) / 218, (innerHeight - 80) / 152, 4)));
+  fit(); addEventListener("resize", fit);
+</script>
+</body>
+</html>

@@ -4,14 +4,30 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>AlphabetMath (responsive demo)</title>
-<!-- ONE stylesheet entry — the brain owns the full list (zmath/styles.css).
+<!-- The brain owns the list of stylesheets (zmath/styles.css); the script below loads every file on it.
      The real title is set by the brain (zmath/main.jsx) on boot. -->
-<link rel="stylesheet" href="../../zmath/styles.css" />
 <!-- RESPONSIVE DEMO (Plan 1). The real app is NOT changed: this page borrows every
      file from ../../zmath/ and swaps in only the ones listed in SWAP below. -->
 <!-- the time on the end makes every refresh load the newest demo.css, never a saved copy -->
 <script>document.write('<link rel="stylesheet" href="demo.css?v=' + Date.now() + '" />');</script>
 <noscript><link rel="stylesheet" href="demo.css" /></noscript>
+<script>
+/* DEMO: load the website's own styles, always the newest files. A plain link to zmath/styles.css let Chrome keep
+   old saved copies of the files it imports, so the demo showed an old Calculus background (user, 2027-01-01).
+   Same order as in styles.css, and all before demo.css. The app starts when they are ready (end of this page). */
+window.demoStyles = fetch("../../zmath/styles.css", { cache: "no-store" }).then((r) => r.text()).then((list) => {
+  const last = document.querySelector('link[href^="demo.css"]');
+  const files = [...list.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/@import\s+"\.\/([^"]+)"/g)].map((m) => m[1]);
+  return Promise.all(files.map((f) => new Promise((done, fail) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "../../zmath/" + f + "?v=" + Date.now();
+    link.onload = done;
+    link.onerror = () => fail(new Error("styles not loaded: " + f));
+    last.before(link);
+  })));
+});
+</script>
 <script>
 /* Which device is this? Today's two messages look at the window's SHAPE, so split
    screen sets them off by mistake. This looks at the device itself:
@@ -84,8 +100,18 @@ const BARE_SHIMS = {
 const BARE = /(\bfrom\s*|\bimport\s*)(["'])(react|react-dom|react-dom\/client)\2/g;
 /* the swap list: ask for the real file, get the demo's version */
 const SWAP = {};
-for (const f of ["picker-screens.jsx", "components.jsx", "screen-size.js", "geometry-look.js"])
+for (const f of ["picker-screens.jsx", "components.jsx", "screen-size.js", "geometry-look.js", "background-look.js", "calculus-look.js", "calculus-real-waves.js", "calculus-romeo-juliet.js"])
   SWAP[new URL("../../zmath/" + f, location.href).href] = new URL(f, location.href).href;
+/* small changes in a borrowed file, in the demo only: the Lab opens on the Calculus cartridge (p4, Heat Equation)
+   and not on Riemann sum (p7) ("in lab set the calc cart as the main selected one", user, 2027-01-01), and the
+   Calculus cartridge has the golden frame and the "Two lovers" drawing of the tile (calculus-look.js). The Lab's big background
+   keeps the website's blocks ("keep the block background design", user, 2027-01-01). Each line is [text, new text] */
+const PATCH = { [new URL("../../zmath/lab-screen.jsx", location.href).href]: [
+  ["uS('p7')", "uS('p4')"],
+  ["calculus: '#cal-cover'", "calculus: '#cal-lovers-cart'"],
+  ["(ZMATH_COMPOSED[p.topic].tileArt || COMPOSED_ART_ONLY[p.topic])", "(p.topic === 'calculus' ? '#cal-cover' : ZMATH_COMPOSED[p.topic].tileArt || COMPOSED_ART_ONLY[p.topic])"],
+  ["'--c1': topic.grad[0], '--c2': topic.grad[1]", "'--c1': (ZMATH_COMPOSED[p.topic].frame || topic.grad)[0], '--c2': (ZMATH_COMPOSED[p.topic].frame || topic.grad)[1]"],
+] };
 async function loadGraph(entryUrl) {
   const cache = new Map();                                   // absUrl -> blobUrl
   const RELATIVE = /(\bfrom\s*|\bimport\s*)(["'])(\.[^"']+)\2/g;
@@ -93,7 +119,11 @@ async function loadGraph(entryUrl) {
     if (cache.has(absUrl)) return cache.get(absUrl);
     // cache: "no-cache" = always ask the server whether the file changed (cheap 304 if not),
     // so a browser (Safari especially) can never mix an old saved module with new ones.
-    const src = await (await fetch(SWAP[absUrl] || absUrl, { cache: "no-cache" })).text();
+    let src = await (await fetch(SWAP[absUrl] || absUrl, { cache: "no-cache" })).text();
+    for (const [text, newText] of PATCH[absUrl] || []) {
+      if (!src.includes(text)) console.error("[demo patch] text not found in " + absUrl + ": " + text);
+      src = src.replace(text, newText);
+    }
     const deps = [];
     src.replace(RELATIVE, (m, _k, _q, spec) => { deps.push(spec); return m; });
     const map = {};
@@ -113,8 +143,10 @@ async function loadGraph(entryUrl) {
   return build(new URL(entryUrl, location.href).href);
 }
 
-loadGraph("../../zmath/main.jsx")
-  .then((entry) => import(entry))
+Promise.all([loadGraph("../../zmath/main.jsx"), window.demoStyles])
+  .then(([entry]) => import(entry))
+  /* the "Tweak: Calculus tile" panel ("bring back the calc tile tweak", user, 2027-01-01). To take it out, delete this line */
+  .then(() => import(new URL("calculus-picks.js?v=" + Date.now(), location.href).href))
   .then(() => { document.title = "AlphabetMath (responsive demo)"; })
   .catch((err) => {
     console.error("[zmath-loader]", err);

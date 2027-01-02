@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: A with white in the yellow</title>
+<!-- Draft: "add white into the yellow space, do what you think is best" (user, 2026-12-27, with a picture of tile A, 50% white, from calculus-graph-versions.html).
+     A = our sine and cosine tile (0 to 2 pi, commit d0eac5e), drawn the same way, only the yellow is different. LOOKS holds every way tried; the page shows A and the picked one, ?all shows all of them.
+     The share of white is measured inside the frame, lines and words not counted. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 2); }
+  main { display: grid; grid-template-columns: repeat(var(--across, 2), auto); gap: 22px 40px; padding: 16px; }
+  h2 { margin: 0 0 12px; text-align: center; font: 700 24px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+</style>
+</head>
+<body>
+<main id="all"></main>
+<script type="module">
+  const all = document.getElementById("all"), every = new URLSearchParams(location.search).has("all");
+  await import("../../zmath/tile-covers.js?v=" + Date.now());
+  const [, c1, c2] = (await (await fetch("../../zmath/data.js", { cache: "no-store" })).text()).match(/id:'calculus'.*?grad:\['(#\w+)','(#\w+)'\]/);
+  const words = [...document.querySelectorAll("#cal-tile-composed > text")].map((t) => t.outerHTML).join("");
+  const BLOCKS = 16, WIDE = 200 / BLOCKS, TOP = 30.5, LOW = 169.5, f = (v) => +v.toFixed(2);
+  const tops = (kind) => Array.from({ length: BLOCKS }, (_, k) => 96 - 50 * Math[kind]((k + 0.5) / BLOCKS * 2 * Math.PI)), sin = tops("sin"), cos = tops("cos");
+  const steps = (t, from = -6, first = 0) => t.slice(1).reduce((d, y, k) => { if (k < first) return d; const y0 = t[k], x = (k + 1) * WIDE, way = Math.sign(y - y0), q = Math.min(2, Math.abs(y - y0) / 2);
+    return q < 0.05 ? d : `${d} H${f(x - q)} Q${f(x)} ${f(y0)} ${f(x)} ${f(y0 + way * q)} V${f(y - way * q)} Q${f(x)} ${f(y)} ${f(x + q)} ${f(y)}`; }, `M${from} ${f(t[first])}`) + " H206";
+  const under = cos.map((y, k) => (k < 2 ? Math.max(y, sin[k]) : y)), both = cos.map((y, k) => Math.max(y, sin[k])); // under = A's yellow (under the cosine), both = only what is under both waves
+  const bars = (t, gap, pick = () => true, r = 2) => t.map((y, k) => { if (!pick(k)) return ""; const a = k * WIDE + gap / 2, b = (k + 1) * WIDE - gap / 2; return `M${f(a)} 180 V${f(y + r)} Q${f(a)} ${f(y)} ${f(a + r)} ${f(y)} H${f(b - r)} Q${f(b)} ${f(y)} ${f(b)} ${f(y + r)} V180 Z`; }).join(" ");
+  const share = (t, gap = 0, pick = () => true) => Math.round(100 - t.reduce((s, y, k) => s + (pick(k) ? (LOW - y) * (1 - gap / WIDE) : 0), 0) / BLOCKS / (LOW - TOP) * 100);
+  const odd = (k) => k % 2 === 1, FLOOR = 126; // FLOOR = where the slices above the words stop
+  const short = (t, gap, r = 2) => t.slice(0, 7).map((y, k) => { const a = k * WIDE + gap / 2, b = (k + 1) * WIDE - gap / 2; return y > FLOOR - 5 ? "" : `M${f(a + r)} ${f(y)} H${f(b - r)} Q${f(b)} ${f(y)} ${f(b)} ${f(y + r)} V${FLOOR - r} Q${f(b)} ${FLOOR} ${f(b - r)} ${FLOOR} H${f(a + r)} Q${f(a)} ${FLOOR} ${f(a)} ${FLOOR - r} V${f(y + r)} Q${f(a)} ${f(y)} ${f(a + r)} ${f(y)} Z`; }).join(" ");
+  const LOOKS = {
+    now: ["A now", steps(under) + " V180 H-6 Z", share(under)],
+    both: ["Under both waves", steps(both) + " V180 H-6 Z", share(both)],
+    slices: ["Slices", bars(under, 5), share(under, 5)],
+    clear: ["Slices, white behind the words", bars(under.map((y, k) => (k < 7 ? Math.min(y, FLOOR) : y)), 5, (k) => k > 6) + " " + short(under, 5), share(under, 5, (k) => k > 6) - Math.round(under.slice(0, 7).reduce((q, y) => q + Math.max(0, FLOOR - y), 0) * (1 - 5 / WIDE) / BLOCKS / (LOW - TOP) * 100)],
+    every2: ["Every second slice", bars(under, 0, odd), share(under, 0, odd)],
+    bothSlices: ["Under both, slices", bars(both, 5), share(both, 5)],
+    both2: ["Under both, every second slice", bars(both, 0, odd), share(both, 0, odd)],
+  };
+  const PICK = "clear"; // the area under the curve cut into slices (what calculus does), with white between them and behind the words
+  const fade = (id, a, b) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="26.7" x2="0" y2="173.3"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const line = (d, paint, width) => `<path d="${d}" fill="none" stroke="${paint}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${fade("g-sin", "#f7b53c", "#f0930e")}${fade("g-cos", "#fcd879", "#f9b94e")}${fade("g-soft", "#fff6d7", "#fff0c4")}</defs></svg>`);
+  const only = new URLSearchParams(location.search).get("all"), show = only ? only.split(",") : every ? Object.keys(LOOKS) : ["now", PICK], across = every && !only ? 3 : 2;
+  const fit = () => { all.style.setProperty("--across", across); all.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 40 - across * 40) / (across * 218), (innerHeight - 160) / (154 * Math.ceil(show.length / across)), 3.2))); };
+  fit(); addEventListener("resize", fit);
+  all.innerHTML = show.map((key) => { const [name, yellow, white] = LOOKS[key]; return `<section><h2>${every || key === "now" ? name : "White in the yellow"}: ${white}% white</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:180,110,5"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile: ${name}"><path d="${yellow}" fill="url(#g-soft)"/>${line(steps(cos, 14, 1), "url(#g-cos)", 3)}${line(steps(sin), "url(#g-sin)", 3.4)}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></section>`; }).join("");
+</script>
+</body>
+</html>

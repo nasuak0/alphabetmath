@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile: waves from real calculus</title>
+<!-- Draft: "redraw this using math to be an actual wave in calculus" and "remove the square and shade it in" (user, 2027-01-01).
+     The drawings and their formulas are in calculus-real-waves.js. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  #tiles { display: grid; grid-template-columns: repeat(var(--cols, 2), auto); justify-content: center; gap: 20px 24px; padding: 20px; margin: 0; }
+  #tiles.over figure:first-child { grid-column: 1 / -1; }
+  figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+  figcaption { font: 600 15px/20px var(--font-ui, Inter, sans-serif); color: #4b4453; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 1.6); --c1: #ffc02e; --c2: #ea9a00; --deep: 180,110,5; }
+</style>
+</head>
+<body>
+<div id="tiles"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  await import("./calculus-look.js?v=" + Date.now());
+  const { twoWaves, goldenInk, shaded, INK } = await import("./calculus-real-waves.js?v=" + Date.now());
+  const TILES = [
+    ["1 · Two waves", twoWaves(goldenInk)],
+    ["2A · Shade to the middle line", shaded("middle")],
+    ["2B · Shade to the bottom", shaded("bottom")],
+  ];
+  const words = document.getElementById("cal-tile-composed").innerHTML.replace(/<use[^>]*>(<\/use>)?/, "");
+  const tile = (drawing, label) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile ${label}">${drawing}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  const box = document.getElementById("tiles");
+  /* three tiles in one row, or tile 1 over the two kinds of tile 2, whichever makes the tiles bigger */
+  const fit = () => {
+    const size = (cols, rows) => Math.min((innerWidth - 40 - (cols - 1) * 24) / cols / 218, (innerHeight - 40 - (rows - 1) * 20 - rows * 28) / rows / 152);
+    const over = size(2, 2) > size(3, 1);
+    box.classList.toggle("over", over);
+    document.body.style.setProperty("--cols", over ? 2 : 3);
+    document.body.style.setProperty("--k", Math.max(0.9, Math.min((over ? size(2, 2) : size(3, 1)) * 0.98, 3)));
+  };
+  fit(); addEventListener("resize", fit);
+  box.innerHTML = TILES.map(([name, drawing], i) => `<figure>${tile((i ? "" : INK) + drawing, name)}<figcaption>${name}</figcaption></figure>`).join("");
+</script>
+</body>
+</html>

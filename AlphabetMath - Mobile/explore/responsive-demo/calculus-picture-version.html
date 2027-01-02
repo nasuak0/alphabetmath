@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: the version in your picture</title>
+<!-- Draft: "so you no longer have access to this" (user, 2026-12-27, with a picture): calculus-two-waves.html exactly as it was in that picture, before the changes that came after it:
+     the lighter honey frame (CLEAN.soft), a paler cosine line (light 0.2), and no yellow above the sine in the left corner. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 3); }
+  main { display: grid; grid-template-columns: repeat(2, auto); justify-items: center; align-items: center; gap: 20px 32px; padding: 20px 0; }
+  h2 { margin: 0; font: 700 26px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .names, .switch { grid-column: 2; }
+  .names, .switch { display: flex; font: 700 18px/1 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .names { gap: 30px; }
+  .names span { display: flex; align-items: center; gap: 10px; }
+  .names span::before { content: ""; width: 34px; height: 6px; border-radius: 3px; background: #f4a425; }
+  .names .cos::before { background: #f9bb3d; }
+  .switch { gap: 4px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(40, 40, 80, 0.1); }
+  .switch button { min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: #2b2320; color: #fff; }
+  .switch button:focus-visible { outline: 3px solid #f7a722; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h2>Number 1</h2>
+  <h2>Sine and cosine</h2>
+  <div id="original"></div>
+  <div id="tile"></div>
+  <div class="names"><span class="sin">Sine</span><span class="cos">Cosine</span></div>
+  <div class="switch" role="group" aria-label="How the waves are drawn">
+    <button type="button" data-look="waves" aria-pressed="false">Smooth</button>
+    <button type="button" data-look="blocks" aria-pressed="true">Blocks</button>
+  </div>
+</main>
+<script type="module">
+  /* BACK = how much of the window it fills: 1 is as big as it fits, smaller is further back ("can you back it up a little") */
+  const BACK = 0.94;
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, BACK * Math.min((innerWidth - 70) / 436, (innerHeight - 260) / 154, 6)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { CLEAN, ORIGINAL, PAIR_SHADED, cleanWords, originalBlocks, pairTile, WEBSITE_WAVES } = await import("./calculus-board.js?v=" + Date.now());
+  const color = CLEAN.soft, cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own)) throw new Error("the tile's drawing was not found");
+  const waves = WEBSITE_WAVES; // the original's own waves
+  const frame = ({ c1, c2, deep }, label, art) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${art}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  document.getElementById("original").innerHTML = frame(color, "The original Calculus waves built out of blocks", cleanWords(cover, color).replace(own, originalBlocks(waves, ORIGINAL.same)));
+  const tile = document.getElementById("tile"), picks = [...document.querySelectorAll("button[data-look]")];
+  /* "okay, delete the yellow shade", then "instead of the original yellow shade, do the mix we just made" (user, 2026-12-27): SHADE_MIX = the cosine's and the sine's colors mixed half and half (#fac864 + #f4a425 = #f7b645),
+     then "the honey mix needs to be more faint": the same honey, lighter but still a clear yellow (just adding white made it tan),
+     then "much lighter, almost comparable to this shade" (the picture's pale yellow, #fff3c9 at the top to #ffebb0 at the bottom): as light as that one and with the same fade, a touch more honey.
+     PALE = the pale yellow of the picture; SHADE_MIX = PALE brings it back, null = no shade */
+  const PALE = ["#fff3c9", "#ffebb0"], SHADE_MIX = ["#ffefc2", "#ffe4a8"];
+  const COSINE_LIGHT = 0; // "make the cosine color darker" (user, 2026-12-27): 0 = #fbce58 to #f7a722, the frame's own color, one step lighter than the sine; 0.2 = the paler cosine of the picture
+  const asInPicture = (look) => {
+    if (SHADE_MIX === null) return pairTile(look, color, { ...PAIR_SHADED.cosine, light: COSINE_LIGHT, label: 14, shade: "" });
+    const art = pairTile(look, color, { ...PAIR_SHADED.cosine, light: COSINE_LIGHT, label: 14 }), sine = art.match(/<path[^>]*data-line="sin"[^>]*>/)[0].match(/ d="([^"]+)"/)[1];
+    return `<defs><clipPath id="picture-shade"><rect x="25" y="0" width="200" height="200"/><path d="${sine} V180 H-6 Z"/></clipPath></defs>` + art.replace('data-shade="cos"', 'data-shade="cos" clip-path="url(#picture-shade)"').replaceAll(PALE[0], SHADE_MIX[0]).replaceAll(PALE[1], SHADE_MIX[1]);
+  };
+  const show = (look) => {
+    picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look)));
+    tile.innerHTML = frame(color, `Calculus tile with a sine wave and a cosine wave${SHADE_MIX === null ? "" : ", shaded under the cosine"}`, cleanWords(cover, color).replace(own, asInPicture(look)));
+  };
+  picks.forEach((b) => b.addEventListener("click", () => show(b.dataset.look)));
+  show("blocks");
+</script>
+</body>
+</html>

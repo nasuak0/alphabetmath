@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile</title>
+<!-- Draft: "give me an empty page with the calc design, make a second calc tile with yellow grid" (user, 2027-01-01).
+     Left: the Calculus tile with even blocks (the demo still has the old blocks). Right: the same tile with a yellow grid.
+     Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  #tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; padding: 24px; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 2); --c1: #ffc02e; --c2: #ea9a00; --deep: 180,110,5; }
+</style>
+</head>
+<body>
+<div id="tiles"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  /* two tiles next to each other; on a narrow page they go below each other */
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 110) / 2 / 218, (innerHeight - 60) / 152, 5)));
+  fit(); addEventListener("resize", fit);
+
+  await import("./calculus-look.js?v=" + Date.now());
+  const now = document.getElementById("cal-gold").innerHTML;
+
+  /* "the block design is a little uneven, fix it to be more like this" (user, 2027-01-01, with two pictures of bars under a curve):
+     every block has the same width, and its height is the exact height of a real cosine at the middle of the block.
+     `half` is the number of blocks from a top to the next bottom, `peak` is the x of a top. It is the middle of a block. */
+  const waveBlocks = ({ wide, half, peak, high, low, edge = -6, end = 206, round = 2 }) => {
+    const mid = (high + low) / 2;
+    const size = (low - high) / 2, start = peak - wide / 2; // the left edge of the block at the top
+    const steps = [];
+    for (let k = Math.round(-start / wide); start + k * wide < 200 - 0.01; k++) {
+      const x = start + k * wide, y = +(mid - size * Math.cos(Math.PI * (x + wide / 2 - peak) / (wide * half))).toFixed(2);
+      if (steps.length && Math.abs(steps.at(-1).y - y) < 0.01) steps.at(-1).to = x + wide; else steps.push({ from: x, to: x + wide, y });
+    }
+    const f = (v) => +v.toFixed(2);
+    let d = `M${edge} ${steps[0].y}`;
+    steps.forEach((s, i) => {
+      const next = steps[i + 1]; if (!next) { d += ` H${end}`; return; }
+      const way = Math.sign(next.y - s.y), r = Math.min(round, Math.abs(next.y - s.y) / 2);
+      d += ` H${f(s.to - r)} Q${f(s.to)} ${s.y} ${f(s.to)} ${f(s.y + way * r)} V${f(next.y - way * r)} Q${f(s.to)} ${next.y} ${f(s.to + r)} ${next.y}`;
+    });
+    return d;
+  };
+  const evenArt = ({ wide, half, top, low }) => {
+    const d = {
+      big: waveBlocks({ wide, half, peak: 100, high: 87.6, low: 153.7 }),
+      top: waveBlocks({ wide, half, peak: top, high: 43.3, low: 86.8 }),
+      low: waveBlocks({ wide, half, peak: low, high: 142.1, low: 173.7 }),
+    };
+    return now.replace(/<path [^>]*>/g, (path) => {
+      const shade = /data-shade="big"/.test(path), line = (path.match(/data-line="(\w+)"/) || [])[1];
+      return shade ? path.replace(/ d="[^"]*"/, ` d="${d.big} V180 H-6 Z"`) : line ? path.replace(/ d="[^"]*"/, ` d="${d[line]}"`) : path;
+    });
+  };
+  /* 15 blocks fill the tile. The tops and the bottoms are as high as before */
+  const BLOCK = 200 / 15, art = evenArt({ wide: BLOCK, half: 5, top: 60, low: 100 / 3 });
+  const words = document.getElementById("cal-tile-composed").innerHTML.replace(/<use[^>]*>(<\/use>)?/, "");
+
+  /* Each square is two blocks wide. The grid lines fall on the edges of the blocks and on the top of the hill (y 87.6). */
+  const GRID = { square: 2 * BLOCK, x: 0, y: 87.6, color: "#ffc02e", strength: 0.42, width: 1.1 };
+  const lines = (start, draw) => { let d = ""; for (let v = start % GRID.square - GRID.square; v <= 210; v += GRID.square) d += draw(+v.toFixed(2)); return d; };
+  const grid = `<path data-grid d="${lines(GRID.x, (x) => `M${x} -6V206`)}${lines(GRID.y, (y) => `M-6 ${y}H206`)}" fill="none" stroke="${GRID.color}" stroke-opacity="${GRID.strength}" stroke-width="${GRID.width}"></path>`;
+  /* over the light yellow under the hill, and behind the waves */
+  const withGrid = art.replace(/(<path data-shade="big"[^>]*>(?:<\/path>)?)/, (shade) => shade + grid);
+
+  const tile = (drawing, label) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${drawing}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  document.getElementById("tiles").innerHTML = tile(art, "Calculus tile") + tile(withGrid, "Calculus tile with a yellow grid");
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: rates of growth with bars</title>
+<!-- Draft: "open up and redraw the different rates of growth using our new design, keep the block/bar, just use it to draw the different
+     rates of growth" (user, 2027-01-01, with the peg board photo again). The old page with one tile per rate is calculus-rates.html; the new
+     design is calculus-bars.html (wide bars, one thick joined line, 4 rows, the grid). Nothing here changes the app, the demo or those pages. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  #tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 28px; padding: 18px; }
+  h2 { margin: 0 0 6px 4px; font: 700 17px/1.2 var(--font-ui); color: #2c2420; }
+  h2 span { font-weight: 500; opacity: .62; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 2); --c1: #ffc02e; --c2: #ea9a00; --deep: 180,110,5; }
+</style>
+</head>
+<body>
+<div id="tiles"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  await import("./calculus-look.js?v=" + Date.now());
+  const words = document.getElementById("cal-tile-composed").innerHTML.replace(/<use[^>]*>(<\/use>)?/, "");
+  const { growth, INK } = await import("./calculus-bar-tiles.js?v=" + Date.now()); // the drawing and its math, shared with the demo's panel
+  const tile = (drawing, label) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${drawing}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  /* two tiles next to each other, as big as the page allows */
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 110) / 2 / 218, (innerHeight - 110) / 2 / 152, 4)));
+  fit(); addEventListener("resize", fit);
+  /* One rate per tile. Two or three lines in one tile looked crowded: they run over each other at the edges of the bars. */
+  const TILES = [
+    ["1 · Steady", "the same step each time", INK + growth("steady")],
+    ["2 · Squares", "each step is a little bigger", growth("squares")],
+    ["3 · Doubling", "each step is twice as big", growth("doubling")],
+  ];
+  document.getElementById("tiles").innerHTML = TILES.map(([name, says, art]) => `<div><h2>${name} <span>${says}</span></h2>${tile(art, `Calculus tile with bars, ${name.slice(4)} growth`)}</div>`).join("");
+</script>
+</body>
+</html>

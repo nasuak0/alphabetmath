@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: our own peg board</title>
+<!-- Draft -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  #tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 28px; padding: 18px; }
+  h2 { margin: 0 0 6px 4px; font: 700 17px/1.2 var(--font-ui); color: #2c2420; }
+  h2 span { font-weight: 500; opacity: .62; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 2); --c1: #ffc02e; --c2: #ea9a00; --deep: 180,110,5; }
+</style>
+</head>
+<body>
+<div id="tiles"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  await import("./calculus-look.js?v=" + Date.now());
+  const words = document.getElementById("cal-tile-composed").innerHTML.replace(/<use[^>]*>(<\/use>)?/, "");
+  const f2 = (v) => +v.toFixed(2);
+  const tile = (drawing, label) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${drawing}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  /* two tiles next to each other, as big as the page allows */
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 110) / 2 / 218, (innerHeight - 110) / 2 / 152, 4)));
+  fit(); addEventListener("resize", fit);
+  const INK = `<defs><linearGradient id="bar-line" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="165"><stop offset="0" stop-color="#f9b520"/><stop offset="1" stop-color="#ea9a00"/></linearGradient></defs><rect x="-6" y="-6" width="212" height="212" fill="#fff"/>`;
+  const round = (points, r) => points.map(([x, y], i, all) => {
+    const [px, py] = all.at(i - 1), [nx, ny] = all[(i + 1) % all.length], a = Math.hypot(px - x, py - y), b = Math.hypot(nx - x, ny - y), q = Math.min(r, a / 2, b / 2);
+    return `${i ? "L" : "M"}${f2(x + (px - x) / a * q)} ${f2(y + (py - y) / a * q)}Q${f2(x)} ${f2(y)} ${f2(x + (nx - x) / b * q)} ${f2(y + (ny - y) / b * q)}`;
+  }).join("") + "Z";
+  const mix = (w) => `rgb(${[255, 228, 168].map((v) => Math.round(v + (255 - v) * w))})`;
+  const grid = (x0, y0, u) => { let d = ""; for (let x = x0 - 12 * u; x < 206; x += u) if (x > -6) d += `M${f2(x)} 20V180`; for (let y = y0 - 12 * u; y < 180; y += u) if (y > 20) d += `M-6 ${f2(y)}H206`; return `<path d="${d}" fill="none" stroke="#ffc02e" stroke-opacity=".42" stroke-width="1.1"/>`; };
+  const at = (x0, y0, u) => (x, y) => [x0 + x * u, y0 - y * u];
+  const flat = (p, n) => [p(0, 0), p(0, n), p(n, n), p(n, 0)], tilt = (p, n, a) => [p(a, n), p(n, n - a), p(n - a, 0), p(0, a)];
+  const line = (pts, w = 4, ink = "url(#bar-line)") => `<path d="${round(pts, 3)}" fill="none" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  /* pale L bands, like the 4 rows */
+  const ells = (x0, y0, u, sizes, thick, fade) => sizes.map((n) => { const e = n * u; return `<path d="M${x0 - 20} ${f2(y0 - e + thick / 2)}H${f2(x0 + e - thick / 2)}V${y0 + 30}" fill="none" stroke="${mix(fade(n))}" stroke-width="${thick}" stroke-linejoin="round"/>`; }).join("");
+  const A = (() => { const u = 139 / 5, x0 = 0, y0 = 169.5, p = at(x0, y0, u); return INK + grid(x0, y0, u) + ells(x0, y0, u, [7, 6, 5, 4, 3, 2], 8, (n) => (7 - n) / 6 * .8) + line(tilt(p, 5, 2)); })();
+  const B = (() => { const u = 22, x0 = 82, y0 = 155, p = at(x0, y0, u); return INK + grid(x0, y0, u) + [5, 4, 3, 2, 1].map((n) => line(flat(p, n), 5, mix((5 - n) / 5 * .6))).join("") + line(tilt(p, 5, 1)); })();
+  const C = (() => { const u = 22, x0 = 82, y0 = 155, p = at(x0, y0, u); return INK + grid(x0, y0, u) + line(tilt(p, 3, 1), 4, "#ffe0a0") + line(tilt(p, 4, 1), 4, "#ffcd5e") + line(tilt(p, 5, 1)); })();
+  /* stairs: the board's corners climb; each bar is one flat square wide */
+  const D = (() => { const u = 139 / 5, x0 = 200, y0 = 169.5; const p = (x, y) => [x0 - 139 + x * u, y0 - y * u];
+    return INK + grid(61, y0, u) + [5, 4, 3, 2].map((n) => `<path d="${round(flat(p, n), 3)}" fill="${mix(.3 + (n % 2) * .7)}"/>`).join("") + line(flat(p, 5)) + line(tilt(p, 5, 1)); })();
+  const E = (() => { const u = 139 / 5, p = at(0, 169.5, u); return INK + grid(0, 169.5, u) + ells(0, 169.5, u, [6, 4, 3, 2], 8, (n) => (7 - n) / 6 * .8) + `<path d="M-6 ${f2(169.5 - 5 * u + 12)}" />` + `<path d="M-6 58.3H${f2(5 * u - 3)}" stroke="none"/>` + [5].map((n) => `<path d="M-6 ${f2(169.5 - 4 * u)}H${f2(5.0 * u - 3)}Q${f2(5 * u)} ${f2(169.5 - 4 * u)} ${f2(5 * u)} ${f2(169.5 - 4 * u + 3)}V180" fill="none" stroke="url(#bar-line)" stroke-width="4"/>`).join(""); })();
+  const F = (() => { const u = 24, x0 = 74, y0 = 160, p = at(x0, y0, u); return INK + grid(x0, y0, u) + ells(x0, y0, u, [], 8, () => 0) + [5, 4, 3, 2, 1].map((n) => `<path d="${round(flat(p, n), 3)}" fill="${n % 2 ? mix((5 - n) / 5 * .7) : "#fff"}"/>`).join("") + line(tilt(p, 5, 1)); })();
+  const TILES = [["A", "", A], ["B", "", B], ["C", "", C], ["D", "", D], ["E", "", E], ["F", "", F]];
+  document.getElementById("tiles").innerHTML = TILES.map(([name, says, art]) => `<div><h2>${name} <span>${says}</span></h2>${tile(art, "Calculus tile")}</div>`).join("");
+  document.body.style.setProperty("--k", 1.15);removeEventListener("resize", fit);
+</script>
+</body>
+</html>

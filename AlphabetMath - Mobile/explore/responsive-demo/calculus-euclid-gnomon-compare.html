@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile: Euclid's gnomon next to the other tiles</title>
+<!-- Draft, to compare (user, 2027-01-01: "could you redraw it to match our other tile design"). Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  #tiles { display: grid; grid-template-columns: auto auto auto; justify-content: center; gap: 18px; padding: 18px; }
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 1.15); }
+</style>
+</head>
+<body>
+<div id="tiles"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  await import("./calculus-look.js?v=" + Date.now());
+  const { euclidGnomon } = await import("./calculus-euclid-gnomon.js?v=" + Date.now());
+  await import("./geometry-look.js?v=" + Date.now());
+  const inside = (id) => document.getElementById(id)?.innerHTML ?? "";
+  const calculus = euclidGnomon() + inside("cal-tile-composed").replace(/<use[^>]*>(<\/use>)?/, "");
+  const tiles = [["Algebra", "Al", "#ff7a9c", "#c2326b", "150,40,85", inside("alg-rc2-tile-composed")], ["Geometry", "Ge", "#ffac5e", "#e0702a", "176,91,31", inside("geo-tile-composed")], ["Calculus", "Ca", "#ffc02e", "#ea9a00", "180,110,5", calculus],
+    ["Linear Algebra", "La", "#5b8def", "#3147bc", "40,60,160", inside("la-spiral-tile-composed")], ["Number Theory", "Nt", "#2fd3b0", "#159c7e", "14,130,104", inside("nt-tile-composed")], ["Probability", "Pr", "#a06ee0", "#6a36b5", "94,43,166", inside("prob-tile-composed")],
+    ["Analysis", "An", "#ff8e72", "#d8512f", "170,60,35", inside("an-tile-composed")], ["Logic", "Lo", "#f0686b", "#c23035", "150,35,40", inside("lg-tile-composed")]];
+  document.getElementById("tiles").innerHTML = tiles.map(([name, sym, c1, c2, deep, drawing]) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${name} tile">${drawing}</svg></div></div><div class="psym"><span>${sym}</span></div></div></div></div>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: white in the yellow</title>
+<!-- Draft: "how can we incorporate a white theme into the yellow shade like our other subjects" (user, 2026-12-27): Short blocks = the Sine and cosine tile (cosine 1, light honey) with one short yellow block under
+     every step of the cosine and white everywhere else ("can we try this idea out", with a picture of my test drawing),
+     then "soft corner is the one I want, can you fill up the shaded area like this" (a picture of the pale yellow under the whole cosine): that yellow fills everything under the cosine, the soft blocks stay on top in light honey. White edge and One patch were deleted before it. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 3); }
+  main { display: grid; grid-template-columns: auto; justify-items: center; align-items: center; gap: 20px 32px; padding: 20px 0; }
+  h2 { margin: 0; font: 700 26px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  
+  .names, .switch { display: flex; font: 700 18px/1 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .names { gap: 30px; }
+  .names span { display: flex; align-items: center; gap: 10px; }
+  .names span::before { content: ""; width: 34px; height: 6px; border-radius: 3px; background: #f4a425; }
+  .names .cos::before { background: var(--cos); }
+  .switch { gap: 4px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(40, 40, 80, 0.1); }
+  .switch button { min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: #2b2320; color: #fff; }
+  .switch button:focus-visible { outline: 3px solid #f7a722; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h2>Soft corners</h2>
+  <div id="tile"></div>
+  <div class="names"><span class="sin">Sine</span><span class="cos" style="--cos:#f9bb3d">Cosine</span></div>
+  <div class="switch" role="group" aria-label="How the waves are drawn">
+    <button type="button" data-look="waves" aria-pressed="false">Smooth</button>
+    <button type="button" data-look="blocks" aria-pressed="true">Blocks</button>
+  </div>
+</main>
+<script type="module">
+  /* BACK = how much of the window it fills: 1 is as big as it fits, smaller is further back ("can you back it up a little") */
+  const BACK = 0.94;
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, BACK * Math.min((innerWidth - 70) / 218, (innerHeight - 260) / 154, 6)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { CLEAN, PAIR_SHADED, cleanWords, pairTile } = await import("./calculus-board.js?v=" + Date.now());
+  const color = CLEAN.soft, cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own)) throw new Error("the tile's drawing was not found");
+  const frame = ({ c1, c2, deep }, label, art) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${art}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  const picks = [...document.querySelectorAll("button[data-look]")];
+  /* top and bottom color: FILL = the pale yellow of the picture, BLOCKS = the light honey of the short blocks, a little deeper so they show on the fill */
+  const FILL = ["#fff3c9", "#ffebb0"], BLOCKS = ["#ffe9b0", "#ffdc92"];
+  const fade = (id, [top, bottom]) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="45" x2="0" y2="170"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>`;
+  const TALL = 16, SOFT = 2.5; // how tall the blocks are, how round their corners
+  const cosine = (x) => 96 - 50 * Math.cos((Math.PI * x) / 100), sine = (x) => 96 - 50 * Math.sin((Math.PI * x) / 100), n = (v) => +v.toFixed(2);
+  /* a closed shape through the points [x, y, how round this corner is] */
+  const rounded = (points) => points.map(([x, y, most], i) => {
+    const [px, py] = points.at(i - 1), [nx, ny] = points[(i + 1) % points.length], before = Math.hypot(px - x, py - y), after = Math.hypot(nx - x, ny - y), r = Math.min(most, before / 2, after / 2);
+    return `${i ? "L" : "M"}${n(x + ((px - x) * r) / before)} ${n(y + ((py - y) * r) / before)} Q${n(x)} ${n(y)} ${n(x + ((nx - x) * r) / after)} ${n(y + ((ny - y) * r) / after)}`;
+  }).join(" ") + " Z";
+  /* one block under each step of the cosine, from the badge (step 2) to the right edge. Neighbours that touch become one shape, so its corners can be rounded too; the top corners stay square, the wave covers them */
+  const shortBlocks = () => {
+    const steps = [...Array(15)].map((_, i) => ({ x: (i + 2) * 12.5, y: cosine((i + 2.5) * 12.5) })), groups = [];
+    for (const step of steps) (groups.length && Math.abs(groups.at(-1).at(-1).y - step.y) < TALL ? groups.at(-1) : (groups.push([]), groups.at(-1))).push(step);
+    const edge = (group, down, soft) => {
+      const points = [[group[0].x, group[0].y + down, soft]];
+      group.slice(1).forEach((step, i) => { if (Math.abs(step.y - group[i].y) > 0.01) points.push([step.x, group[i].y + down, soft], [step.x, step.y + down, soft]); });
+      return [...points, [group.at(-1).x + 12.5, group.at(-1).y + down, soft]];
+    };
+    return groups.map((group) => rounded([...edge(group, 0, 0), ...edge(group, TALL, SOFT).reverse()])).join(" ");
+  };
+  /* on Smooth: a band as tall as the blocks, right under the curve. It starts in a point along the sine (x 17.7, where the band comes out from under it), not with a straight cut */
+  const band = () => {
+    const xs = [17.7, 19, 21, 23, ...[...Array(89)].map((_, i) => 25 + i * 2)], top = (x) => (x < 25 ? Math.max(sine(x), cosine(x)) : cosine(x));
+    return `M${xs.map((x) => `${x} ${n(top(x))}`).join(" L")} L${xs.reverse().map((x) => `${x} ${n(cosine(x) + TALL)}`).join(" L")} Z`;
+  };
+  const tile = (look) => {
+    const art = pairTile(look, color, { ...PAIR_SHADED.cosine, light: 0, label: 14 }), shade = art.match(/<path[^>]*data-shade="cos"[^>]*>(<\/path>)?/)[0];
+    const d = (tag) => tag.match(/ d="([^"]+)"/)[1], sineLine = d(art.match(/<path[^>]*data-line="sin"[^>]*>/)[0]);
+    /* left of the badge the fill stops at the sine, so the corner stays white */
+    return `<defs>${fade("fill-yellow", FILL)}${fade("block-honey", BLOCKS)}<clipPath id="fill-edge"><rect x="25" y="0" width="200" height="200"/><path d="${sineLine} V180 H-6 Z"/></clipPath></defs>`
+      + art.replace(shade, `<path data-shade="fill" d="${d(shade)}" clip-path="url(#fill-edge)" fill="url(#fill-yellow)"/><path data-shade="blocks" d="${look === "blocks" ? shortBlocks() : band()}" fill="url(#block-honey)"/>`);
+  };
+  const show = (look) => {
+    picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look)));
+    document.getElementById("tile").innerHTML = frame(color, "Calculus tile with a sine wave and a cosine wave", cleanWords(cover, color).replace(own, tile(look)));
+  };
+  picks.forEach((b) => b.addEventListener("click", () => show(b.dataset.look)));
+  show("blocks");
+</script>
+</body>
+</html>

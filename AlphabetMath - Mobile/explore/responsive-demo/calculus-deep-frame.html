@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: a yellow frame as deep as Geometry's</title>
+<!-- Draft: "you see the frame for Geometry, how dark the orange is? Let's make a yellow version" (user, 2026-12-27): Geometry's real tile and cartridge, then the website's Calculus ones with three
+     deeper frames. Like Geometry's frame, each one gets a little warmer as it gets darker: with the same yellow all the way down it looked brown, and the darker frame taken back before
+     (#eaa10a to #ce7c00) slid all the way to orange.
+     Then "make it look more golden" (user, 2026-12-27): Geometry, Number 2 to compare, A = a golden frame (brighter gold on top, rich gold at the bottom, less orange), B = the same frame with
+     golden waves and words too (they are more orange than the frame on the website). Numbers 1 (#fec208 to #eba300) and 3 (#f4b504 to #d28f09) are off the page.
+     Then "I want a warm yellow" (user, 2026-12-27): Geometry, the website now, the golden one (B) and the new warm yellow, between the gold and the website's honey, on frame, waves and words.
+     Only the colors are new. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; overflow: auto; }
+  main { min-height: 100%; box-sizing: border-box; padding: 20px; display: grid; grid-template-columns: repeat(2, auto); gap: 40px 36px; justify-content: center; align-content: center; }
+  h2 { margin: 0 0 10px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  .pair { display: flex; gap: 14px; }
+  /* borrow the real frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: var(--w); height: 160px; cursor: default; zoom: var(--k, 1); }
+</style>
+</head>
+<body>
+<main id="all"></main>
+<script type="module">
+  const all = document.getElementById("all");
+  const fit = () => all.style.setProperty("--k", Math.max(0.6, Math.min((document.documentElement.clientWidth - 110) / 2 / (226 + 312), (innerHeight - 160) / 320, 2)));
+  await import("../../zmath/tile-covers.js");
+  const card = (name, sym, [c1, c2], deep, id, width) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--w:${width}px;--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${name}"><use href="#${id}"></use></svg></div></div><span class="psym"><span>${sym}</span></span></div></div></div>`;
+  const pair = (name, sym, key, grad, deep, more = {}) => `<div style="${Object.entries(more.vars || {}).map(([k, v]) => k + ":" + v).join(";")}"><h2>${name}</h2><div class="pair">${[["tile", 226], ["cart", 312]].map(([kind, width]) => {
+    const id = `${key}-${kind}-composed`, html = card(`${name} ${kind}`, sym, grad, deep, id, width);
+    return more.words ? html.replace(`<use href="#${id}"></use>`, document.getElementById(id).innerHTML.replaceAll("#e38d0a", more.words)) : html;
+  }).join("")}</div></div>`;
+  const GOLD = ["#ffcf2e", "#e09f00"], fade = (id, a, b) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="26.7" x2="0" y2="173.3"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${fade("gold-big", "#f7bd14", "#e4a200")}${fade("gold-top", "#fbd254", "#f0b829")}${fade("gold-low", "#fdeaa9", "#f8db8a")}${fade("warm-big", "#fcbb30", "#ee9f0e")}${fade("warm-top", "#fed163", "#f8ba40")}${fade("warm-low", "#fee9b0", "#fbd996")}</defs></svg>`);
+  all.innerHTML = pair("Geometry", "Ge", "geo", ["#ffac5e", "#e0702a"], "150,60,12") + pair("Your website now", "Ca", "cal", ["#fbce58", "#f7a722"], "180,110,5") +
+    pair("Golden (before)", "Ca", "cal", GOLD, "150,105,0", { words: "#d99800", vars: { "--cal-big": "url(#gold-big)", "--cal-top": "url(#gold-top)", "--cal-low": "url(#gold-low)" } }) +
+    pair("Warm yellow (new)", "Ca", "cal", ["#ffc738", "#ea9d08"], "165,105,0", { words: "#e39408", vars: { "--cal-big": "url(#warm-big)", "--cal-top": "url(#warm-top)", "--cal-low": "url(#warm-low)" } });
+  fit(); addEventListener("resize", fit);
+</script>
+</body>
+</html>

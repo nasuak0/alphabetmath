@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: your website now and sine and cosine</title>
+<!-- Draft: "compare my website now to the sine and cosine" (user, 2026-12-27): the website's own tile and cartridge on top, and below them the sine and cosine as in the user's picture
+     (calculus-picture-version.html), with the same frame.
+     Then "incorporate the sine and cosine frame color into website now" (user, 2026-12-27): the frames on this page were already the same, so below are the website's drawing with 1 = the darker frame of the
+     first sine and cosine pages (FRAME_DARKER, calculus-sincos-pair.html), and 2 = the sine and cosine's stronger yellow inside. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; overflow: auto; }
+  main { min-height: 100%; box-sizing: border-box; padding: 16px; display: grid; grid-template-columns: repeat(2, auto); gap: 34px 36px; justify-content: center; align-content: center; }
+  h2 { margin: 0 0 10px 4px; font: 700 22px/1.2 var(--font-ui); color: #2c2420; }
+  .pair { display: flex; gap: 14px; }
+  /* borrow the real frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: var(--w); height: 160px; cursor: default; zoom: var(--k, 1); }
+</style>
+</head>
+<body>
+<main id="all"></main>
+<script type="module">
+  const all = document.getElementById("all");
+  const fit = () => all.style.setProperty("--k", Math.max(0.6, Math.min((document.documentElement.clientWidth - 110) / 2 / (226 + 312), (innerHeight - 150) / 320, 3)));
+  await import("../../zmath/tile-covers.js");
+  const { CLEAN, FRAME_DARKER, PAIR_CART, PAIR_SHADED, cleanWords, pairTile } = await import("./calculus-board.js?v=" + Date.now());
+  const own = '<use href="#cal-cover"></use>'; 
+  const card = (name, width, art, { c1, c2, deep }) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--w:${width}px;--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${name}">${art}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  const kinds = [["tile", 226, {}], ["cart", 312, PAIR_CART]], row = (name, art, frame = CLEAN.soft, fill = "") => `<div${fill && ` style="--cal-fill:${fill}"`}><h2>${name}</h2><div class="pair">${kinds.map(([kind, width, place]) => card(`${name}, ${kind}`, width, art(kind, place), frame)).join("")}</div></div>`;
+  const sineCosine = (kind, place) => {
+    const cover = document.getElementById(`cal-${kind}-composed`).innerHTML;
+    if (!cover.includes(own)) throw new Error("the drawing was not found: " + kind);
+    const art = pairTile("blocks", CLEAN.soft, { ...PAIR_SHADED.cosine, light: 0.2, label: 14, ...place }), sine = art.match(/<path[^>]*data-line="sin"[^>]*>/)[0].match(/ d="([^"]+)"/)[1];
+    return cleanWords(cover, CLEAN.soft).replace(own, `<defs><clipPath id="shade-${kind}"><rect x="25" y="0" width="200" height="200"/><path d="${sine} V180 H-6 Z"/></clipPath></defs>` + art.replace('data-shade="cos"', `data-shade="cos" clip-path="url(#shade-${kind})"`));
+  };
+  const website = (kind) => `<use href="#cal-${kind}-composed"></use>`;
+  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="strong-inside" gradientUnits="userSpaceOnUse" x1="0" y1="26.7" x2="0" y2="173.3"><stop offset="0" stop-color="#fff3c9"/><stop offset="1" stop-color="#ffebb0"/></linearGradient></defs></svg>`);
+  all.innerHTML = row("Your website now", website) + row("Sine and cosine", sineCosine) + row("1: website, darker frame", website, FRAME_DARKER) + row("2: website, stronger yellow inside", website, CLEAN.soft, "url(#strong-inside)");
+  fit(); addEventListener("resize", fit);
+</script>
+</body>
+</html>

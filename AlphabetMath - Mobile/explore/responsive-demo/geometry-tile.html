@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geometry tile</title>
+<!-- Draft: "open the geometry tile in an empty window" (user, 2027-01-01): only the Geometry tile, big, on an empty page.
+     It is the tile of the demo and of the website, drawn by the same files. Nothing here changes the app or the demo.
+     To try a new drawing, give it to DRAWING below. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 3); --c1: #ffac5e; --c2: #e0702a; --deep: 150,60,12; }
+</style>
+</head>
+<body>
+<div id="tile"></div>
+<!-- the demo's loader finds the website's tile-covers.js by itself; this page has no loader, so this line tells it where the file is -->
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, 0.8 * Math.min((innerWidth - 60) / 218, (innerHeight - 60) / 152, 6)));
+  fit(); addEventListener("resize", fit);
+
+  await import("./geometry-look.js?v=" + Date.now());
+  /* The gradient drawing is in geometry-look.js now (TILE_GRADIENT), so this page shows exactly the demo's tile */
+  const DRAWING = document.getElementById("geo-tile-composed").innerHTML;
+  document.getElementById("tile").innerHTML = `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Geometry tile" style="--gs:rgba(224,112,42,0.9);--gst:rgba(232,130,62,0.82);--gw:2.6;color:rgb(189,84,16)">${DRAWING}</svg></div></div><span class="psym"><span>Ge</span></span></div></div></div>`;
+</script>
+</body>
+</html>

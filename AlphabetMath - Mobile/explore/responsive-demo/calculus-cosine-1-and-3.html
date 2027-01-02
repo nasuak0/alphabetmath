@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: cosine 1 and 3</title>
+<!-- Draft: "which one", "how does 3 tell the difference", then "give me both" (user, 2026-12-27): the Sine and cosine tile of calculus-picture-version.html with the two darker cosines side by side,
+     1 = one step darker, 3 = halfway there. Only the cosine's color differs. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 3); }
+  main { display: grid; grid-template-columns: repeat(2, auto); justify-items: center; align-items: center; gap: 20px 32px; padding: 20px 0; }
+  h2 { margin: 0; font: 700 26px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .switch { grid-column: 1 / 3; }
+  .names, .switch { display: flex; font: 700 18px/1 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .names { gap: 30px; }
+  .names span { display: flex; align-items: center; gap: 10px; }
+  .names span::before { content: ""; width: 34px; height: 6px; border-radius: 3px; background: #f4a425; }
+  .names .cos::before { background: var(--cos); }
+  .switch { gap: 4px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(40, 40, 80, 0.1); }
+  .switch button { min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: #2b2320; color: #fff; }
+  .switch button:focus-visible { outline: 3px solid #f7a722; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h2>1. One step darker</h2>
+  <h2>3. Halfway</h2>
+  <div id="one"></div>
+  <div id="three"></div>
+  <div class="names"><span class="sin">Sine</span><span class="cos" style="--cos:#f9bb3d">Cosine</span></div>
+  <div class="names"><span class="sin">Sine</span><span class="cos" style="--cos:#fac250">Cosine</span></div>
+  <div class="switch" role="group" aria-label="How the waves are drawn">
+    <button type="button" data-look="waves" aria-pressed="false">Smooth</button>
+    <button type="button" data-look="blocks" aria-pressed="true">Blocks</button>
+  </div>
+</main>
+<script type="module">
+  /* BACK = how much of the window it fills: 1 is as big as it fits, smaller is further back ("can you back it up a little") */
+  const BACK = 0.94;
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, BACK * Math.min((innerWidth - 70) / 436, (innerHeight - 260) / 154, 6)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const { CLEAN, PAIR_SHADED, cleanWords, pairTile } = await import("./calculus-board.js?v=" + Date.now());
+  const color = CLEAN.soft, cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own)) throw new Error("the tile's drawing was not found");
+  const frame = ({ c1, c2, deep }, label, art) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${art}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  const picks = [...document.querySelectorAll("button[data-look]")];
+  /* the light honey shade, made in calculus-picture-version.html */
+  const PALE = ["#fff3c9", "#ffebb0"], SHADE_MIX = ["#ffefc2", "#ffe4a8"];
+  const asInPicture = (look, light) => { // light = how much white is mixed into the cosine: 0 = the frame's own color, 0.2 = the paler one it had before
+    const art = pairTile(look, color, { ...PAIR_SHADED.cosine, light, label: 14 }), sine = art.match(/<path[^>]*data-line="sin"[^>]*>/)[0].match(/ d="([^"]+)"/)[1];
+    return `<defs><clipPath id="shade-${light * 10}"><rect x="25" y="0" width="200" height="200"/><path d="${sine} V180 H-6 Z"/></clipPath></defs>` + art.replace('data-shade="cos"', `data-shade="cos" clip-path="url(#shade-${light * 10})"`).replaceAll(PALE[0], SHADE_MIX[0]).replaceAll(PALE[1], SHADE_MIX[1]);
+  };
+  const show = (look) => {
+    picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look)));
+    for (const [id, light] of [["one", 0], ["three", 0.1]]) document.getElementById(id).innerHTML = frame(color, "Calculus tile with a sine wave and a cosine wave, shaded under the cosine", cleanWords(cover, color).replace(own, asInPicture(look, light)));
+  };
+  picks.forEach((b) => b.addEventListener("click", () => show(b.dataset.look)));
+  show("blocks");
+</script>
+</body>
+</html>

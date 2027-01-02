@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: more waves like F and G</title>
+<!-- Draft: "can you draw more waves like F and G" (user, 2026-12-27). Same recipe as F and G: two sine waves made of blocks that never touch, the light one on top, the dark one below, plain yellow under the
+     dark one, and every hilltop and valley is two blocks wide. F2 to F7. Colors and line style come from the demo's panel (calculus-picks.js). Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.2); }
+  main { display: grid; grid-template-columns: repeat(var(--across, 3), auto); gap: 18px 28px; padding: 14px; }
+  h2 { margin: 0 0 8px; text-align: center; font: 700 18px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  p { margin: 8px 0 0; text-align: center; font: 600 14px/1.2 var(--font-ui, system-ui, sans-serif); color: #6b625d; }
+  #calculus-picks { visibility: hidden; } /* the demo's panel is only here for its colors */
+</style>
+</head>
+<body>
+<main id="all"></main>
+<script type="module">
+  const all = document.getElementById("all"), now = Date.now();
+  await import("../../zmath/tile-covers.js?v=" + now);
+  const [, c1, c2] = (await (await fetch("../../zmath/data.js", { cache: "no-store" })).text()).match(/id:'calculus'.*?grad:\['(#\w+)','(#\w+)'\]/);
+  const words = [...document.querySelectorAll("#cal-tile-composed > text")].map((t) => t.outerHTML).join("");
+  const { steps, line, dark, yellow } = await import("./calculus-picks.js?v=" + now);
+  const sin = (turns) => Math.sin(turns * 2 * Math.PI), cos = (turns) => Math.cos(turns * 2 * Math.PI);
+  /* name, blocks, height of the bottom wave, height of the top wave; x goes from 0 (left edge) to 1 (right edge) */
+  const TILES = [
+    ["F2. Side by side", 18, (x) => 126 - 30 * sin(1.5 * x), (x) => 70 - 30 * sin(1.5 * x)],
+    ["F3. Mirror", 18, (x) => 127 - 29 * sin(1.5 * x), (x) => 61 + 25 * sin(1.5 * x)],
+    ["F4. Top wave flipped", 18, (x) => 126 - 30 * sin(1.5 * x), (x) => 66 + 30 * cos(1.5 * x)],
+    ["F5. Slow top wave", 18, (x) => 126 - 30 * sin(1.5 * x), (x) => 62 - 24 * cos(0.75 * x)],
+    ["F6. Big blocks", 10, (x) => 128 - 28 * sin(1.25 * x), (x) => 62 - 27 * cos(1.25 * x)],
+    ["F7. Two valleys", 14, (x) => 126 - 27 * sin(1.75 * x), (x) => 60 + 23 * cos(1.75 * x)],
+  ];
+  const fit = () => { const across = innerWidth < 700 ? 2 : 3, down = TILES.length / across; all.style.setProperty("--across", across);
+    all.style.setProperty("--k", Math.max(0.7, Math.min((innerWidth - 40 - 28 * across) / across / 218, (innerHeight - 40 - 72 * down) / down / 154, 2.4))); };
+  fit(); addEventListener("resize", fit);
+  all.innerHTML = TILES.map(([name, blocks, low, high]) => {
+    const at = (h) => Array.from({ length: blocks }, (_, k) => h((k + 0.5) / blocks)), front = at(low), back = at(high);
+    const white = Math.round(100 - front.reduce((sum, y) => sum + 169.5 - y, 0) / blocks / 139 * 100);
+    const art = yellow(front) + line(back[0] < 64 ? steps(back, 14, 1) : steps(back), "pick-light", 3) + dark(front); // a high top wave starts behind the corner label, like F and G
+    return `<section><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:180,110,5"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile ${name}">${art}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div><p>${white}% white</p></section>`;
+  }).join("");
+</script>
+</body>
+</html>

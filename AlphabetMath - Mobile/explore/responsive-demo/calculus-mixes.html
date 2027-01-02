@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: mixes of Number 1 and sine and cosine</title>
+<!-- Draft: "make a new page, I want you to make multiple mixes of number 1 and our sine and cosine, not the swapped version" (user, 2026-12-27).
+     First column: the two tiles they come from, Number 1 (straight from the website) and our sine and cosine (0 to 2 pi, commit d0eac5e). Next to them the mixes C and D (A, the cosine behind the hill, and B, both waves above the hill, were deleted: "delete A and B").
+     Then "make more variations, also C and D have a wonky top line, fix it": in every mix the two waves now have the same height, so their steps match, the top line is never cut in pieces, and a hill's
+     highest point and a valley's lowest point always fall between two blocks, so both sides are even. E to H are new. The two tiles they come from are still there with ?show=1,S.
+     The rules kept: Number 1's hill is never made flatter, the yellow is plain and always under a wave, mostly white inside. The share of white is measured inside the frame, lines and words not counted.
+     ?show=C,D,... shows only some of them. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.5); }
+  main { display: grid; grid-template-columns: repeat(3, auto); gap: 26px 32px; padding: 16px; }
+  section { display: grid; justify-items: center; }
+  h2 { margin: 0 0 10px; text-align: center; font: 700 20px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  p { margin: 8px 0 0; text-align: center; font: 600 17px/1.2 var(--font-ui, system-ui, sans-serif); color: #6b5f57; }
+</style>
+</head>
+<body>
+<main id="all"></main>
+<script type="module">
+  const all = document.getElementById("all");
+  await import("../../zmath/tile-covers.js?v=" + Date.now());
+  const [, c1, c2] = (await (await fetch("../../zmath/data.js", { cache: "no-store" })).text()).match(/id:'calculus'.*?grad:\['(#\w+)','(#\w+)'\]/);
+  const words = [...document.querySelectorAll("#cal-tile-composed > text")].map((t) => t.outerHTML).join("");
+  const BLOCKS = 16, WIDE = 200 / BLOCKS, TOP = 30.5, LOW = 169.5, f = (v) => +v.toFixed(2);
+  const wave = (kind, middle = 96, tall = 50, turns = 1, blocks = BLOCKS) => Array.from({ length: blocks }, (_, k) => middle - tall * Math[kind]((k + 0.5) / blocks * turns * 2 * Math.PI)); // the tops of the blocks, from 0 on; turns = how many full waves
+  const steps = (t, from = -6, first = 0) => t.slice(1).reduce((d, y, k) => { if (k < first) return d; const y0 = t[k], x = (k + 1) * 200 / t.length, way = Math.sign(y - y0), q = Math.min(2, Math.abs(y - y0) / 2);
+    return q < 0.05 ? d : `${d} H${f(x - q)} Q${f(x)} ${f(y0)} ${f(x)} ${f(y0 + way * q)} V${f(y - way * q)} Q${f(x)} ${f(y)} ${f(x + q)} ${f(y)}`; }, `M${from} ${f(t[first])}`) + " H206";
+  const half = [129.78, 146.15, 153.68, 149.82, 135.98, 116.7, 98.53, 87.6], hill = [...half, ...[...half].reverse()]; // Number 1's own hill, block by block (#cal-cover)
+  if (steps(hill) !== document.querySelector('#cal-cover [data-line="big"]').getAttribute("d")) console.error("the hill is not Number 1's own");
+  const fade = (id, a, b, y1, y2) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${fade("g-dark", "#f7b53c", "#f0930e", 26.7, 173.3)}${fade("g-light", "#fcd879", "#f9b94e", 26.7, 173.3)}${fade("g-soft", "#fff6d7", "#fff0c4", 26.7, 173.3)}</defs></svg>`);
+  const line = (d, paint, width) => `<path d="${d}" fill="none" stroke="url(#${paint})" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const light = (t, badge) => line(badge ? steps(t, 14, 1) : steps(t), "g-light", 3), dark = (t) => line(steps(t), "g-dark", 3.4);
+  const yellow = (t) => `<path d="${steps(t)} V180 H-6 Z" fill="#fff"/><path d="${steps(t)} V180 H-6 Z" fill="url(#g-soft)"/>`; // white first, so a wave behind it is hidden
+  const share = (t) => Math.round(100 - t.reduce((sum, y) => sum + LOW - y, 0) / t.length / (LOW - TOP) * 100);
+  const sin = wave("sin"), cos = wave("cos"), cut = cos.map((y, k) => (k < 2 ? Math.max(y, sin[k]) : y));
+  const pair = (sine, cosine, tall, turns, blocks) => { const front = wave("sin", sine, tall, turns, blocks), back = wave("cos", cosine, tall, turns, blocks); // sine, cosine = how low each one sits; tall = the height of both
+    return { art: yellow(front) + light(back, back[0] < 60) + dark(front), under: front }; };
+  const TILES = {
+    1: { name: "Number 1", art: '<use href="#cal-cover"/>', under: hill },
+    S: { name: "Sine and cosine", art: yellow(cut) + light(cos, true) + dark(sin), under: cut },
+    C: { name: "C. Cosine above the sine", ...pair(126, 66, 30) },
+    D: { name: "D. The two cross", ...pair(113, 113, 32) },
+    E: { name: "E. Like C, more white", ...pair(133, 74, 26) },
+    F: { name: "F. One and a half waves", ...pair(126, 66, 30, 1.5, 18) },
+    G: { name: "G. Ends on a hill", ...pair(126, 66, 30, 1.25, 15) },
+    H: { name: "H. One big hill", ...pair(131, 72, 30, 0.75, 15) },
+  };
+  const show = (new URLSearchParams(location.search).get("show") || "C,D,E,F,G,H").split(",");
+  const fit = () => all.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 120) / 654, (innerHeight - 220) / (154 * Math.ceil(show.length / 3)), 2.6)));
+  fit(); addEventListener("resize", fit);
+  all.innerHTML = show.map((key) => { const { name, art, under } = TILES[key]; return `<section><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:180,110,5"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile: ${name}">${art}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div><p>${share(under)}% white</p></section>`; }).join("");
+</script>
+</body>
+</html>

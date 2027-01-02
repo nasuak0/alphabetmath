@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: growth and its rate</title>
+<!-- Draft: "they need to be actual math, rate of growth" (user, 2026-12-27), after calculus-yellow-places.html.
+     Every tile is a real pair: the lighter line on top is how much something has grown, the darker line with the yellow is its rate of growth (the derivative). The top line is not drawn by hand, it is added up
+     from the yellow blocks: each of its steps is the average height of the two yellow blocks below it, times one fixed number per tile, so the yellow area is the growth (an integral). The page checks this
+     itself and against the exact formula, and writes to the console if a step is off. The share of white is measured inside the frame, lines and words not counted. ?show=N,O,... shows only some.
+     Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.5); }
+  main { display: grid; grid-template-columns: repeat(2, auto); gap: 26px 48px; padding: 16px; }
+  section { display: grid; justify-items: center; }
+  h2 { margin: 0 0 10px; text-align: center; font: 700 20px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  p { margin: 8px 0 0; text-align: center; font: 600 17px/1.2 var(--font-ui, system-ui, sans-serif); color: #6b5f57; }
+</style>
+</head>
+<body>
+<main id="all"></main>
+<script type="module">
+  const all = document.getElementById("all");
+  await import("../../zmath/tile-covers.js?v=" + Date.now());
+  const [, c1, c2] = (await (await fetch("../../zmath/data.js", { cache: "no-store" })).text()).match(/id:'calculus'.*?grad:\['(#\w+)','(#\w+)'\]/);
+  const words = [...document.querySelectorAll("#cal-tile-composed > text")].map((t) => t.outerHTML).join("");
+  const BLOCKS = 16, WIDE = 200 / BLOCKS, TOP = 30.5, LOW = 169.5, f = (v) => +v.toFixed(2);
+  const steps = (t, from = -6, first = 0) => t.slice(1).reduce((d, y, k) => { if (k < first) return d; const y0 = t[k], x = (k + 1) * 200 / t.length, way = Math.sign(y - y0), q = Math.min(2, Math.abs(y - y0) / 2);
+    return q < 0.05 ? d : `${d} H${f(x - q)} Q${f(x)} ${f(y0)} ${f(x)} ${f(y0 + way * q)} V${f(y - way * q)} Q${f(x)} ${f(y)} ${f(x + q)} ${f(y)}`; }, `M${from} ${f(t[first])}`) + " H206";
+  const fade = (id, a, b, y1, y2) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${fade("g-dark", "#f7b53c", "#f0930e", 26.7, 173.3)}${fade("g-light", "#fcd879", "#f9b94e", 26.7, 173.3)}${fade("g-soft", "#fff6d7", "#fff0c4", 26.7, 173.3)}</defs></svg>`);
+  const line = (d, paint, width) => `<path d="${d}" fill="none" stroke="url(#${paint})" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const light = (t, badge) => line(badge ? steps(t, 14, 1) : steps(t), "g-light", 3), dark = (t) => line(steps(t), "g-dark", 3.4);
+  const xs = Array.from({ length: BLOCKS }, (_, k) => (k + 0.5) * WIDE); // the middle of every block
+  const bell = (x, middle, slow) => { const s = 1 / (1 + Math.exp((middle - x) / slow)); return 4 * s * (1 - s); }; // the rate of growth of an S curve (logistic growth)
+  const S = (x, middle, slow) => 4 * slow / (1 + Math.exp((middle - x) / slow)); // the S curve itself
+  /* rate = how fast, grown = the exact formula of how much (only for the check), zero = where rate 0 sits, tall = how tall rate 1 is, low and high = the lowest and highest point of the top line */
+  const PAIRS = {
+    N: { name: "N. S curve", rate: (x) => bell(x, 137.5, 15), grown: (x) => S(x, 137.5, 15), zero: 180, tall: 84, low: 93, high: 38 },
+    O: { name: "O. Up and back down", rate: (x) => Math.sin(x / 100 * Math.PI), grown: (x) => -100 / Math.PI * Math.cos(x / 100 * Math.PI), zero: 126, tall: 30, low: 95.4, high: 36.6 },
+    P: { name: "P. Faster and faster", rate: (x) => Math.max(0, (x - 68.75) / 125), grown: (x) => Math.max(0, x - 68.75) ** 2 / 250, zero: 180, tall: 84, low: 93, high: 38 },
+    Q: { name: "Q. Two growth spurts", rate: (x) => bell(x, 112.5, 8) + 0.55 * bell(x, 175, 11), grown: (x) => S(x, 112.5, 8) + 0.55 * S(x, 175, 11), zero: 180, tall: 84, low: 93, high: 38 },
+  };
+  const TILES = Object.fromEntries(Object.entries(PAIRS).map(([key, { name, rate, grown, zero, tall, low, high }]) => {
+    const r = xs.map(rate), sums = r.reduce((all, v, k) => [...all, k ? all[k - 1] + (r[k - 1] + v) / 2 : 0], []); // the yellow blocks, added up one by one
+    const least = Math.min(...sums), most = Math.max(...sums), scale = (low - high) / (most - least), top = sums.map((v) => low - (v - least) * scale), bottom = r.map((v) => zero - v * tall);
+    const exact = xs.map(grown), span = Math.max(...exact) - Math.min(...exact), off = Math.max(...exact.map((v, k) => Math.abs((v - Math.min(...exact)) / span - (sums[k] - least) / (most - least)))) * 100;
+    if (off > 1.5) console.error(`${name}: the top line is ${off.toFixed(1)}% off its formula`);
+    const yellow = bottom.reduce((sum, y) => sum + (zero > LOW ? Math.max(0, LOW - y) : Math.abs(zero - y)), 0) / BLOCKS / (LOW - TOP) * 100;
+    return [key, { name, yellow, off, art: `<path d="${steps(bottom)} V${zero > LOW ? 190 : zero} H-6 Z" fill="url(#g-soft)"/>` + light(top) + dark(bottom) }];
+  }));
+  window.off = Object.values(TILES).map(({ name, off }) => `${name}: ${off.toFixed(2)}% from the exact formula`);
+  const show = (new URLSearchParams(location.search).get("show") || "N,O,P,Q").split(",");
+  const fit = () => all.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 120) / 436, (innerHeight - 220) / (154 * Math.ceil(show.length / 2)), 2.6)));
+  fit(); addEventListener("resize", fit);
+  all.innerHTML = show.map((key) => { const { name, art, yellow } = TILES[key]; return `<section><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:180,110,5"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile: ${name}">${art}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div><p>${Math.round(100 - yellow)}% white</p></section>`; }).join("");
+</script>
+</body>
+</html>

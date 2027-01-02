@@ -4,6 +4,9 @@ uploads/
 scraps/
 _ds/
 
+# Private notes: stay on this Mac, never ship to GitHub (user, 2027-01-01)
+CHANGELOG.md
+
 # Build artifacts & dependencies (regenerated, never committed)
 node_modules/
 dist/

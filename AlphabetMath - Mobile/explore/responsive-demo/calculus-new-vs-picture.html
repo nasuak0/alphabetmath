@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: the new tile and the two in your picture</title>
+<!-- Draft: "compare the new current tile to these two" (user, 2026-12-27, with the picture of calculus-picture-version.html): the website's own new tile (its frame is read from zmath/data.js, its drawing
+     from zmath/tile-covers.js), then the two tiles of the picture. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 3); }
+  main { display: grid; grid-template-columns: repeat(3, auto); justify-items: center; align-items: center; gap: 20px 32px; padding: 20px 0; }
+  h2 { margin: 0; font: 700 26px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .names, .switch { grid-column: 3; }
+  .names, .switch { display: flex; font: 700 18px/1 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .names { gap: 30px; }
+  .names span { display: flex; align-items: center; gap: 10px; }
+  .names span::before { content: ""; width: 34px; height: 6px; border-radius: 3px; background: #f4a425; }
+  .names .cos::before { background: #fac864; }
+  .switch { gap: 2px; margin: 0 -32px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(40, 40, 80, 0.1); }
+  .switch button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: #2b2320; color: #fff; }
+  .switch button:focus-visible { outline: 3px solid #f7a722; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h2>New tile</h2>
+  <h2>Number 1</h2>
+  <h2>Sine and cosine</h2>
+  <div id="new"></div>
+  <div id="original"></div>
+  <div id="tile"></div>
+  <div class="names"><span class="sin">Sine</span><span class="cos">Cosine</span></div>
+  <div class="switch" role="group" aria-label="How the waves are drawn">
+    <button type="button" data-look="waves" aria-pressed="false">Smooth</button>
+    <button type="button" data-look="blocks" aria-pressed="false">Blocks</button>
+    <button type="button" data-look="exact" aria-pressed="false">Exact</button>
+    <button type="button" data-look="mix" aria-pressed="true">Mix</button>
+  </div>
+</main>
+<script type="module">
+  /* BACK = how much of the window it fills: 1 is as big as it fits, smaller is further back ("can you back it up a little") */
+  const BACK = 0.94;
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, BACK * Math.min((innerWidth - 100) / 654, (innerHeight - 260) / 154, 6)));
+  fit(); addEventListener("resize", fit);
+
+  await import("../../zmath/tile-covers.js");
+  const [, n1, n2] = (await (await fetch("../../zmath/data.js", { cache: "no-store" })).text()).match(/id:'calculus'.*?grad:\['(#\w+)','(#\w+)'\]/);
+  const { CLEAN, ORIGINAL, PAIR_SHADED, cleanWords, originalBlocks, pairTile, WEBSITE_WAVES } = await import("./calculus-board.js?v=" + Date.now());
+  const color = CLEAN.soft, cover = document.getElementById("cal-tile-composed").innerHTML, own = '<use href="#cal-cover"></use>';
+  if (!cover.includes(own)) throw new Error("the tile's drawing was not found");
+  const waves = WEBSITE_WAVES; // the original's own waves
+  const frame = ({ c1, c2, deep }, label, art) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${art}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div>`;
+  document.getElementById("new").innerHTML = frame({ c1: n1, c2: n2, deep: color.deep }, "The website's new Calculus tile", '<use href="#cal-tile-composed"></use>');
+  document.getElementById("original").innerHTML = frame(color, "The original Calculus waves built out of blocks", cleanWords(cover, color).replace(own, originalBlocks(waves, ORIGINAL.same)));
+  const tile = document.getElementById("tile"), picks = [...document.querySelectorAll("button[data-look]")];
+  /* "okay, bring this back with the grid" (user, 2026-12-27): the same faint grid as on the demo's Sine cos tile (grid in calculus-picks.js), over the yellow and behind the waves */
+  const grid = `<path data-line="grid" d="${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => `M${k * 25} 20 V180`).join(" ")} ${[21, 46, 71, 96, 121, 146, 171].map((y) => `M-6 ${y} H206`).join(" ")}" fill="none" stroke="#f9b52e" stroke-opacity=".26" stroke-width="1"/>`;
+  /* "is there a way you can draw the blocks more math accurate with the grid now" (user, 2026-12-27): 12 steps to a full turn (30 degrees each), every step as high as the real wave at its middle, so the
+     true curve runs through the middle of each step. Sine and cosine of 0, 30, 60 and 90 degrees are 0, 1/2, 0.87 and 1, and the grid lines are at 0, 1/2 and 1: only the 0.87 steps are between lines */
+  const exact = (kind) => Array.from({ length: 13 }, (_, k) => [((k - 0.5) * 200) / 12, 96 - 50 * Math[kind]((k * Math.PI) / 6)]);
+  /* "can you do a mix of block and exact" (user, 2026-12-27): 16 steps and wide flat tops like Blocks, on the grid like Exact. The heights are picked first: 0, 1/4, 1/2, 3/4 and 1, so every step is on a grid line
+     or halfway between two, and all are equally tall. A step is as wide as the time the real wave spends closest to that height: short where the wave is steep, long at the top and bottom */
+  const mix = (kind) => {
+    const turn = [1, 2, 3, 4].map((m) => (Math.asin((m - 0.5) / 4) * 100) / Math.PI), up = turn.map((x, i) => [x, i + 1]), down = [3, 2, 1, 0].map((m) => [100 - turn[m], m]);
+    const sine = [...up, ...down, ...up.map(([x, m]) => [x + 100, -m]), ...down.map(([x, m]) => [x + 100, -m])], shift = kind === "cos" ? -50 : 0;
+    return [-200, 0, 200].flatMap((by) => sine.map(([x, m]) => [x + by + shift, 96 - 12.5 * m]));
+  };
+  /* one line over the blocks (each [where it starts, how high]), with softly rounded corners */
+  const over = (blocks, start) => {
+    const n = (v) => +v.toFixed(2), seen = blocks.filter(([x], i) => x < 206 && (i + 1 === blocks.length || blocks[i + 1][0] > start));
+    return seen.slice(1).reduce((d, [x, y], i) => {
+      const y0 = seen[i][1], way = Math.sign(y - y0);
+      return `${d} H${n(x - 2)} Q${n(x)} ${n(y0)} ${n(x)} ${n(y0 + way * 2)} V${n(y - way * 2)} Q${n(x)} ${n(y)} ${n(x + 2)} ${n(y)}`;
+    }, `M${start} ${n(seen[0][1])}`) + " H206";
+  };
+  /* meet = where the cosine's line starts: behind the corner label, or under the sine's line, so no end of it shows */
+  const onTheGrid = (blocks, meet) => (art) => art.replace(/(<path data-line="(sin|cos)" d=")[^"]+/g, (_, head, kind) => head + over(blocks(kind), kind === "cos" ? meet : -6))
+    .replace(/(<path data-shade="cos" d=")[^"]+/, (_, head) => `${head}${over(blocks("cos"), -6)} V180 H-6 Z`);
+  const asInPicture = (look) => {
+    const art = ({ exact: onTheGrid(exact, 14), mix: onTheGrid(mix, 24) }[look] || String)(pairTile(look === "waves" ? look : "blocks", color, { ...PAIR_SHADED.cosine, light: 0.2, label: 14 })), sine = art.match(/<path[^>]*data-line="sin"[^>]*>/)[0].match(/ d="([^"]+)"/)[1];
+    return `<defs><clipPath id="picture-shade"><rect x="25" y="0" width="200" height="200"/><path d="${sine} V180 H-6 Z"/></clipPath></defs>` + art.replace('data-shade="cos"', 'data-shade="cos" clip-path="url(#picture-shade)"').replace('<path data-line="cos"', grid + '<path data-line="cos"');
+  };
+  const show = (look) => {
+    picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look)));
+    tile.innerHTML = frame(color, "Calculus tile with a sine wave and a cosine wave, shaded under the cosine", cleanWords(cover, color).replace(own, asInPicture(look)));
+  };
+  picks.forEach((b) => b.addEventListener("click", () => show(b.dataset.look)));
+  show("mix");
+</script>
+</body>
+</html>

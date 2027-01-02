@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: other waves with more white</title>
+<!-- Draft: "make different waves, it doesn't have to be sine or cosine, that make up our white space" (user, 2026-12-27), after "if we use A with yellow only between the waves I fear the design will make no sense".
+     So: the yellow is always under a wave (the area under a curve), the waves stand next to the words, and every tile is at least as white as Number 1 (70%). Same blocks and yellows as Number 1.
+     The share of white is measured inside the frame, lines and words not counted. The frame is read from zmath/data.js and the words from zmath/tile-covers.js. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 2); }
+  main { display: grid; grid-template-columns: repeat(2, auto); gap: 24px 48px; padding: 16px; }
+  h2 { margin: 0 0 10px; text-align: center; font: 700 22px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+</style>
+</head>
+<body>
+<main id="all"></main>
+<script type="module">
+  const all = document.getElementById("all");
+  const fit = () => all.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 110) / 436, (innerHeight - 150) / 308, 3)));
+  fit(); addEventListener("resize", fit);
+  await import("../../zmath/tile-covers.js?v=" + Date.now());
+  const [, c1, c2] = (await (await fetch("../../zmath/data.js", { cache: "no-store" })).text()).match(/id:'calculus'.*?grad:\['(#\w+)','(#\w+)'\]/);
+  const words = [...document.querySelectorAll("#cal-tile-composed > text")].map((t) => t.outerHTML).join("");
+  const TOP = 30.5, LOW = 169.5, f = (v) => +v.toFixed(2); // the part of the drawing the tile shows
+  const tops = (wave, blocks) => { let last = null; // steps too small to see are joined, and blocks almost on the floor go under it
+    return Array.from({ length: blocks }, (_, k) => { let y = wave((k + 0.5) * 200 / blocks); if (y > 160) y = 186; if (last !== null && Math.abs(y - last) < 2.5) y = last; return (last = y); }); };
+  const steps = (t) => { const wide = 200 / t.length; // the tops of the blocks, joined by their sides, with softly rounded corners like Number 1
+    return t.slice(1).reduce((d, y, k) => { const y0 = t[k], x = (k + 1) * wide, way = Math.sign(y - y0), q = Math.min(2, Math.abs(y - y0) / 2);
+      return q < 0.05 ? d : `${d} H${f(x - q)} Q${f(x)} ${f(y0)} ${f(x)} ${f(y0 + way * q)} V${f(y - way * q)} Q${f(x)} ${f(y)} ${f(x + q)} ${f(y)}`; }, `M-6 ${f(t[0])}`) + " H206"; };
+  const bell = (middle, wide, top, floor = 178) => (x) => floor - (floor - top) * Math.exp(-((x - middle) ** 2) / (2 * wide * wide));
+  const fade = (id, a, b, y1, y2) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(y1)}" x2="0" y2="${f(y2)}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const line = (d, paint, width) => `<path d="${d}" fill="none" stroke="${paint}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const WAVES = {
+    A: { name: "One hill", blocks: 16, front: bell(137.5, 26, 72) },
+    B: { name: "Big hill, small hill", blocks: 16, front: (x) => Math.min(bell(112.5, 19, 62)(x), 999) + bell(175, 15, 112)(x) - 178 },
+    C: { name: "Two hills", blocks: 16, front: bell(150, 24, 98), back: bell(118.75, 21, 50) },
+    D: { name: "A ripple", blocks: 24, front: (x) => { const u = (x - 125) / 25 * Math.PI; return 122 - 74 * (Math.abs(u) < 1e-6 ? 1 : Math.sin(u) / u); }, base: 122 },
+  };
+  const draw = (key) => {
+    const { blocks, front, back, base } = WAVES[key], t = tops(front, blocks), low = base ?? 190, top = Math.min(...t), end = Math.min(LOW, Math.max(...t));
+    const yellow = t.reduce((sum, y) => sum + (base ? Math.abs(base - y) : Math.max(0, LOW - y)), 0) / blocks / (LOW - TOP);
+    const defs = `<defs>${fade("sun-" + key, "#f7b53c", "#f0930e", top - 14, end + 14)}${fade("pale-" + key, "#facf64", "#f6af3c", 34, 150)}${fade("soft-" + key, "#fff6d7", "#fff0c4", 26.7, 173.3)}</defs>`;
+    return [defs + (back ? line(steps(tops(back, blocks)), `url(#pale-${key})`, 3) : "") + `<path d="${steps(t)} V${low} H-6 Z" fill="${back ? "#fff" : "none"}"/><path d="${steps(t)} V${low} H-6 Z" fill="url(#soft-${key})"/>` + line(steps(t), `url(#sun-${key})`, 3.4), Math.round(100 - yellow * 100)];
+  };
+  all.innerHTML = Object.entries(WAVES).map(([key, { name }]) => { const [art, white] = draw(key); return `<section><h2>${key}. ${name}: ${white}% white</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:180,110,5"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile ${key}: ${name}">${art}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></section>`; }).join("");
+</script>
+</body>
+</html>

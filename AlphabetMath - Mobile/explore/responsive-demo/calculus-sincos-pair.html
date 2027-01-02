@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: sine and cosine, tile and cartridge</title>
+<!-- Draft: "open up sine and cosine cart design" "and tile too" (user, 2026-12-27): the sine and cosine tile (calculus-two-waves.html) and cartridge (calculus-two-carts.html)
+     side by side, not changed. Nothing here changes the app or the demo. Drawings: pairTile, PAIR_SHADED and PAIR_CART in calculus-board.js. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; overflow: auto; }
+  main { min-height: 100%; box-sizing: border-box; padding: 20px; display: flex; gap: 34px; justify-content: center; align-items: center; }
+  h2 { margin: 0 0 10px 4px; font: 700 20px/1.2 var(--font-ui); color: #2c2420; }
+  /* borrow the real frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: var(--w); height: 160px; cursor: default; zoom: var(--k, 1.6); }
+</style>
+</head>
+<body>
+<main id="both"></main>
+<script type="module">
+  const both = document.getElementById("both");
+  const fit = () => both.style.setProperty("--k", Math.max(0.7, Math.min((document.documentElement.clientWidth - 78) / (226 + 312), (innerHeight - 90) / 160, 3)));
+
+  await import("../../zmath/tile-covers.js");
+  const { CLEAN, FRAME_DARKER, PAIR_CART, PAIR_SHADED, cleanWords, pairTile } = await import("./calculus-board.js?v=" + Date.now());
+  const color = CLEAN.soft, { c1, c2, deep } = FRAME_DARKER, own = '<use href="#cal-cover"></use>';
+  const show = (name, width, id, extra) => {
+    const cover = document.getElementById(id).innerHTML;
+    if (!cover.includes(own)) throw new Error("the drawing was not found: " + id);
+    const art = cleanWords(cover, color).replace(own, pairTile("blocks", color, { ...PAIR_SHADED.cosine, ...extra }));
+    return `<div><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--w:${width}px;--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sine and cosine ${name}">${art}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></div>`;
+  };
+  both.innerHTML = show("Tile", 226, "cal-tile-composed", {}) + show("Cartridge", 312, "cal-cart-composed", PAIR_CART);
+  fit(); addEventListener("resize", fit);
+</script>
+</body>
+</html>

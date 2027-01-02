@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: sine and cosine, one interval at a time</title>
+<!-- Draft: "use this graph to make different versions of sine and cosine" (user, 2026-12-27, with a picture of a graph of both waves from 0 to 4 pi), then, after four looks of the whole graph:
+     "No, notice how our sine and cosine is just the trig value wave like on the graph, I just want you to break it into intervals and do the same". So: our sine and cosine tile (commit d0eac5e) is the piece from
+     0 to 2 pi, and here are the other pieces of the same graph, each one full wave long, drawn exactly like that tile (blocks, colors, yellow under the cosine). Above each tile: the graph with its piece marked.
+     Then "instead of the full yellow shade, because we need to keep the white motif, which of these 4 has the most white space": the same four twice, with the full yellow and with yellow only between
+     the waves, each with its share of white (inside the frame, lines and words not counted).
+     The frame is read from zmath/data.js and the words from zmath/tile-covers.js. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 2); }
+  main { display: grid; grid-template-columns: repeat(4, auto); gap: 14px 24px; padding: 16px; }
+  h1 { grid-column: 1 / -1; margin: 10px 0 0; text-align: center; font: 700 24px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .white { margin: 8px 0 0; text-align: center; font: 700 20px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  h2 { margin: 0 0 8px; text-align: center; font: 700 18px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .graph { display: block; width: calc(218px * var(--k, 2)); height: 34px; margin-bottom: 8px; }
+  .names { grid-column: 1 / -1; justify-self: center; display: flex; gap: 32px; font: 700 17px/1 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .names span { display: flex; align-items: center; gap: 10px; }
+  .names span::before { content: ""; width: 34px; height: 6px; border-radius: 3px; background: #f4a526; }
+  .names .cos::before { background: #fbc964; }
+</style>
+</head>
+<body>
+<main id="all"></main>
+<script type="module">
+  const all = document.getElementById("all"), ask = new URLSearchParams(location.search);
+  const fit = () => all.style.setProperty("--k", Math.max(0.6, Math.min((innerWidth - 110) / 872, (innerHeight - 330) / 308, 3)));
+  fit(); addEventListener("resize", fit);
+  await import("../../zmath/tile-covers.js?v=" + Date.now());
+  const [, c1, c2] = (await (await fetch("../../zmath/data.js", { cache: "no-store" })).text()).match(/id:'calculus'.*?grad:\['(#\w+)','(#\w+)'\]/);
+  const words = [...document.querySelectorAll("#cal-tile-composed > text")].map((t) => t.outerHTML).join("");
+
+  /* our tile's own numbers: 16 blocks for one full wave, both waves around the height MIDDLE, TALL up and down */
+  const MIDDLE = +(ask.get("middle") || 96), TALL = +(ask.get("tall") || 50), BLOCKS = 16, WIDE = 200 / BLOCKS, BADGE = 59; // BADGE = the corner label's lower edge
+  const f = (v) => +v.toFixed(2);
+  const tops = (kind, start) => Array.from({ length: BLOCKS }, (_, k) => MIDDLE - TALL * Math[kind]((start + (k + 0.5) / BLOCKS * 2) * Math.PI)); // start in pi
+  const steps = (kind, start, whole) => {
+    const t = tops(kind, start), hidden = !whole && t[0] < BADGE, first = hidden ? 1 : 0; // a wave that starts behind the corner label begins there, so no stub shows left of it
+    return t.slice(1).reduce((d, y, k) => { if (k < first) return d; const y0 = t[k], x = (k + 1) * WIDE, way = Math.sign(y - y0), q = Math.min(2, Math.abs(y - y0) / 2);
+      return q < 0.05 ? d : `${d} H${f(x - q)} Q${f(x)} ${f(y0)} ${f(x)} ${f(y0 + way * q)} V${f(y - way * q)} Q${f(x)} ${f(y)} ${f(x + q)} ${f(y)}`; }, `M${hidden ? 14 : -6} ${f(t[first])}`) + " H206";
+  };
+  const fade = (id, a, b) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="26.7" x2="0" y2="173.3"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const line = (kind, d, paint, width) => `<path data-line="${kind}" d="${d}" fill="none" stroke="${paint}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${fade("g-sin", "#f7b53c", "#f0930e")}${fade("g-cos", "#fcd879", "#f9b94e")}${fade("g-soft", "#fff6d7", "#fff0c4")}</defs></svg>`);
+  const art = (start, name, between) => { // the yellow under the cosine; by the corner label it stays under the sine, like on our tile
+    const sine = steps("sin", start, true), cut = tops("cos", start)[0] < BADGE ? `<clipPath id="cut-${name}"><rect x="25" y="0" width="200" height="200"/><path d="${sine} V180 H-6 Z"/></clipPath>` : "";
+    return `${cut && `<defs>${cut}</defs>`}<path d="${steps("cos", start, true)} V180 H-6 Z${between ? ` ${sine} V180 H-6 Z` : ""}" fill="url(#g-soft)" fill-rule="evenodd"${cut && ` clip-path="url(#cut-${name})"`}/>` + line("cos", steps("cos", start), "url(#g-cos)", 3) + line("sin", steps("sin", start), "url(#g-sin)", 3.4);
+  };
+  const white = (start, between) => { // the share of the picture with no yellow, block by block
+    const TOP = 30.5, LOW = 169.5, sin = tops("sin", start), cos = tops("cos", start), cut = cos[0] < BADGE;
+    const yellow = cos.reduce((sum, y, k) => sum + (cut && k < 2 ? (between ? 0 : LOW - Math.max(y, sin[k])) : between ? Math.abs(y - sin[k]) : LOW - y), 0);
+    return Math.round(100 - yellow / (BLOCKS * (LOW - TOP)) * 100);
+  };
+  /* the whole graph, 0 to 4 pi, with one piece marked */
+  const graph = (start) => {
+    const wave = (kind) => "M" + Array.from({ length: 201 }, (_, i) => `${f(i * 2)} ${f(20 - 14 * Math[kind](i * 2 / 100 * Math.PI))}`).join(" L"), both = (o) => `<g opacity="${o}" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="${wave("cos")}" stroke="#fbc964"/><path d="${wave("sin")}" stroke="#f4a526"/></g>`, id = `piece-${String(start).replace(".", "-")}`;
+    return `<svg class="graph" viewBox="-4 0 408 40" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="${id}"><rect x="${start * 100}" y="0" width="200" height="40"/></clipPath></defs>${both(0.28)}<rect x="${start * 100}" y="1" width="200" height="38" rx="7" fill="#fff" stroke="#f39c12" stroke-width="1.6"/><g clip-path="url(#${id})">${both(1)}</g></svg>`;
+  };
+  const PIECES = [["A", 0, "0 to 2π"], ["B", 0.5, "½π to 2½π"], ["C", 1, "π to 3π"], ["D", 1.5, "1½π to 3½π"]];
+  const row = (title, between) => `<h1>${title}</h1>` + PIECES.map(([name, start, piece]) => `<section>${between ? "" : `<h2>${name}. ${piece}</h2>${graph(start)}`}<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:180,110,5"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile ${name}: sine and cosine from ${piece}">${art(start, name + (between ? 2 : 1), between)}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div><p class="white">${name}: ${white(start, between)}% white</p></section>`).join("");
+  all.innerHTML = row("Full yellow (now)", false) + row("Yellow only between the waves", true);
+</script>
+</body>
+</html>

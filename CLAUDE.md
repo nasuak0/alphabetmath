@@ -23,6 +23,11 @@
 - **Tools:** the user works only in the Claude app (no IntelliJ). They review changes in GitHub Desktop and push
   from there — Claude cannot push.
 - **Website:** merging to `main` rebuilds the GitHub Pages site (`.github/workflows/deploy.yml`). Ask first.
+- **Change log (the user's standing request, 2027-01-01):** keep `CHANGELOG.md` up to date in every session, without
+  being asked. Add each change when it is finished, because a session can end at any time. Use plain English, the newest
+  day at the top, and the groups "On the website", "Demo only", "Decided" and "Tried, not kept". When a demo change goes
+  on the website, add it under "On the website" for that day. **The file is private:** it is in `.gitignore`, so never
+  commit it, and do not copy its planned ideas into files or commit messages that go to GitHub.
 - **TRAY-CONTAINMENT RULE (permanent, do not break):** on Home and Topics, the tiles/cartridges live INSIDE the
   `.scr` tray as one scaling unit — exactly like the cartridges in the Lab screen. The structure is
   `lab-stage → heroScale → .scr → tiles`. Tiles must always be children of `.scr`; never a separate island layered

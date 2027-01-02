@@ -140,9 +140,10 @@ function useFit(stageRef, poster, fitPoster) {
 /* the study's flat molded tile: gradient rim (::before via .fc), white card,
    composed cover, nested corner badge */
 function FlatTile({ t, w, h, sel, art, onClick }) {
+  const grad = (ZMATH_COMPOSED[t.id] || {}).frame || t.grad; /* DEMO: a topic can have its own frame colors (calculus-look.js) */
   return (
     <div className={'ptile fc' + (sel ? ' sel' : '')} onClick={onClick}
-         style={{ '--c1': t.grad[0], '--c2': t.grad[1], '--deep': PICKER_ART[t.id].deep, ...(w ? { width: w + 'px', height: h + 'px' } : {}) }}>
+         style={{ '--c1': grad[0], '--c2': grad[1], '--deep': PICKER_ART[t.id].deep, ...(w ? { width: w + 'px', height: h + 'px' } : {}) }}>
       <span className="pring"></span>
       <div className="pcard"><div className="coverwrap" dangerouslySetInnerHTML={{ __html: art }}></div></div>
       <span className="psym"><span>{t.sym}</span></span>
@@ -354,43 +355,8 @@ function libraryEnd(ch, cols) {
   const list = LIB_TOP + rows * LIB_TILE_H + (rows - 1) * LIB_GAP_Y + LIB_END;
   return LIB_END + Math.max(0, ch + LIB_MOVE - list);
 }
-/* the small bar on the right: shows where you are, and you can drag it */
-function TrayScrollBar({ box, scale, watch }) {
-  const barRef = uR(null), drag = uR(null);
-  uLE(() => {
-    const el = box.current, bar = barRef.current, thumb = bar.firstChild;
-    const place = () => {
-      const hidden = el.scrollHeight - el.clientHeight, room = bar.clientHeight;
-      const long = Math.max(36, room * el.clientHeight / el.scrollHeight);
-      bar.style.visibility = hidden > 1 ? '' : 'hidden';
-      thumb.style.height = long + 'px';
-      thumb.style.transform = 'translateY(' + (hidden > 1 ? (room - long) * el.scrollTop / hidden : 0) + 'px)';
-    };
-    place();
-    el.addEventListener('scroll', place, { passive: true });
-    const ro = new ResizeObserver(place);
-    ro.observe(el);
-    return () => { el.removeEventListener('scroll', place); ro.disconnect(); };
-  }, [watch]);
-  const down = (e) => {
-    e.preventDefault();
-    drag.current = { y: e.clientY, from: box.current.scrollTop };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const move = (e) => {
-    const d = drag.current, el = box.current;
-    if (!d) return;
-    const room = barRef.current.clientHeight - barRef.current.firstChild.offsetHeight;
-    if (room > 0) el.scrollTop = d.from + (e.clientY - d.y) / scale * (el.scrollHeight - el.clientHeight) / room;
-  };
-  const up = () => { drag.current = null; };
-  return (
-    <div className="tray-bar" ref={barRef} aria-hidden="true" onWheel={(e) => { box.current.scrollTop += e.deltaY; }}>
-      <span onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}></span>
-    </div>
-  );
-}
-
+/* the small bar on the right is gone ("in library can you remove the big scroll on the right side", user, 2027-01-01);
+   the tray still scrolls. The bar's code is in zmath/picker-screens.jsx (TrayScrollBar) */
 export function TopicsTray({ onOpen, fit }) {
   const poster = fit === 'poster';
   const [sel, setSel] = uS('numberth'); /* boot ringed on the Number Theory tile */
@@ -448,7 +414,6 @@ export function TopicsTray({ onOpen, fit }) {
             ))}
             {poster && Array.from({ length: LIB_ROOM }, (_, i) => <span key={'room' + i} className="tile-room" aria-hidden="true"></span>)}
           </div>
-          {poster && <TrayScrollBar box={gridRef} scale={scale} watch={cw + '|' + ch + '|' + cols} />}
         </div>
       </div>
     </div>

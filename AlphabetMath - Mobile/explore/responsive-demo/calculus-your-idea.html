@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: your falling and climbing blocks</title>
+<!-- Draft: "can you build a block version of this idea I had" (user, 2026-12-27, with their own sketch of falling yellow blocks and climbing red ones). 1 = whole blocks, with the thin side of every block
+     (also in the demo's panel, "Your idea"), 2 = only the steps. Drawing: fallAndClimb in calculus-picks.js. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 1.2); }
+  main { display: grid; grid-template-columns: auto auto; gap: 18px 40px; padding: 14px; }
+  h2 { margin: 0 0 14px; text-align: center; font: 700 24px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  #calculus-picks { visibility: hidden; } /* the demo's panel is only here for its colors */
+</style>
+</head>
+<body>
+<main id="all"></main>
+<script type="module">
+  const all = document.getElementById("all"), now = Date.now();
+  await import("../../zmath/tile-covers.js?v=" + now);
+  const [, c1, c2] = (await (await fetch("../../zmath/data.js", { cache: "no-store" })).text()).match(/id:'calculus'.*?grad:\['(#\w+)','(#\w+)'\]/);
+  const words = [...document.querySelectorAll("#cal-tile-composed > text")].map((t) => t.outerHTML).join("");
+  const { fallAndClimb } = await import("./calculus-picks.js?v=" + now);
+  const TILES = [["1. Whole blocks", true], ["2. Steps only", false]];
+  const fit = () => all.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 120) / 436, (innerHeight - 130) / 154, 4)));
+  fit(); addEventListener("resize", fit);
+  all.innerHTML = TILES.map(([name, bars]) => `<section><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:180,110,5"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile ${name}">${fallAndClimb(bars)}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div></section>`).join("");
+</script>
+</body>
+</html>

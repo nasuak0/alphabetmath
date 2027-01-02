@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: sine and cosine</title>
+<!-- Draft: "open up the sin and cos in a separate page" (user, 2026-12-27). Then "give me two sine and cosine, one with cos
+     shaded like now and one with sin shaded": both, side by side. The drawings come from the demo's panel (calculus-picks.js), so this page always shows the
+     same tiles as the demo. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 2); }
+  main { display: grid; grid-template-columns: auto auto; gap: 28px 40px; padding: 16px; }
+  h2 { margin: 0 0 16px; text-align: center; font: 700 26px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .key { display: flex; justify-content: center; gap: 28px; margin: 18px 0 0; font: 600 20px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .key i { display: inline-block; width: 38px; height: 7px; border-radius: 4px; margin-right: 10px; vertical-align: middle; }
+  #calculus-picks { visibility: hidden; } /* the demo's panel is only here for its drawing and colors */
+</style>
+</head>
+<body>
+<main id="all"></main>
+<script type="module">
+  const all = document.getElementById("all"), now = Date.now();
+  await import("../../zmath/tile-covers.js?v=" + now);
+  const [, c1, c2] = (await (await fetch("../../zmath/data.js", { cache: "no-store" })).text()).match(/id:'calculus'.*?grad:\['(#\w+)','(#\w+)'\]/);
+  const words = [...document.querySelectorAll("#cal-tile-composed > text")].map((t) => t.outerHTML).join("");
+  await import("./calculus-picks.js?v=" + now);
+  const art = (key) => document.querySelector(`#calculus-picks [data-pick="${key}"] svg`).innerHTML;
+  const TILES = [["sincos", "Cosine shaded"], ["sinshade", "Sine shaded"]];
+  const fit = () => all.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 120) / 436, (innerHeight - 170) / 154, 4)));
+  fit(); addEventListener("resize", fit);
+  all.innerHTML = TILES.map(([key, name]) => `<section><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:180,110,5"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile, sine and cosine: ${name}">${art(key)}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div><p class="key"><span><i style="background:#f4a426"></i>Sine</span><span><i style="background:#fac864"></i>Cosine</span></p></section>`).join("");
+</script>
+</body>
+</html>

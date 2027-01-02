@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile: Euclid's gnomon</title>
+<!-- Draft: Euclid's gnomon on the dots (user, 2027-01-01), from three pictures. Drawing: calculus-euclid-gnomon.js. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  #tiles { display: grid; justify-content: center; gap: 24px; padding: 24px; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 2); }
+</style>
+</head>
+<body>
+<div id="tiles"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  await import("./calculus-look.js?v=" + Date.now());
+  const { euclidGnomon } = await import("./calculus-euclid-gnomon.js?v=" + Date.now());
+  const words = document.getElementById("cal-tile-composed").innerHTML.replace(/<use[^>]*>(<\/use>)?/, "");
+  const tile = (drawing, label) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:#ffc02e;--c2:#ea9a00;--deep:180,110,5"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${drawing}${words}</svg></div></div><div class="psym"><span>Ca</span></div></div></div></div>`;
+  /* as big as the page allows. The version before, with all 36 dots, is saved: INK + euclidBoard() */
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 80) / 218, (innerHeight - 60) / 152, 5)));
+  fit(); addEventListener("resize", fit);
+  document.getElementById("tiles").innerHTML = tile(euclidGnomon(), "Calculus tile: Euclid's gnomon, two squares on the diagonal and two equal rectangles");
+</script>
+</body>
+</html>

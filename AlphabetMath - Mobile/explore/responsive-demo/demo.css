@@ -35,15 +35,6 @@
 .lab-spot .scr[data-layout="topics"] .tgrid::-webkit-scrollbar { display: none; }
 /* the 4 invisible tiles after the last one: they only make room to scroll */
 .lab-spot .scr[data-layout="topics"] .tile-room { aspect-ratio: 218 / 158; visibility: hidden; }
-/* the tray's own scroll bar, in the style of the side bar's pull handle */
-.tray-bar { position: absolute; z-index: 6; top: 40px; bottom: 40px; right: 3px; width: 16px; }
-.tray-bar span { display: block; width: 16px; cursor: grab; touch-action: none; }
-.tray-bar span::before { content: ""; display: block; width: 5px; height: 100%; margin: 0 auto;
-  border-radius: 999px; background: rgba(70,90,130,0.42); box-shadow: 0 0 0 1.5px rgba(255,255,255,0.75);
-  transition: background .15s, width .15s; }
-.tray-bar span:hover::before, .tray-bar span:active::before { width: 7px; background: var(--wii-ink-2); }
-.tray-bar span:active { cursor: grabbing; }
-
 /* two tiles do not fit side by side: keep both and scroll sideways as well */
 .lab-spot .scr[data-layout="topics"][data-screenfit="poster"] .tgrid.sideways {
   justify-content: start; padding-left: 24px; padding-right: 24px; overflow: auto; }

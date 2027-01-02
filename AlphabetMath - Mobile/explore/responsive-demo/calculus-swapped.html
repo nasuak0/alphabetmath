@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus: sine and cosine swapped</title>
+<!-- Draft: "make a new tile and swap the sine and cosine orientation" (user, 2026-12-27). Left: our sine and cosine tile (0 to 2 pi, commit d0eac5e). Right: the two waves trade places:
+     the darker front wave is the cosine, the lighter back wave is the sine, and the yellow stays with the lighter wave, so it is now under the sine. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 154px; cursor: default; zoom: var(--k, 2); }
+  main { display: grid; grid-template-columns: repeat(var(--across, 2), auto); gap: 22px 40px; padding: 16px; }
+  h2 { margin: 0 0 12px; text-align: center; font: 700 24px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .key { display: flex; justify-content: center; gap: 28px; margin: 14px 0 0; font: 600 20px/1.2 var(--font-ui, system-ui, sans-serif); color: #2b2320; }
+  .key i { display: inline-block; width: 38px; height: 7px; border-radius: 4px; margin-right: 10px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<main id="all"></main>
+<script type="module">
+  const all = document.getElementById("all");
+  await import("../../zmath/tile-covers.js?v=" + Date.now());
+  const [, c1, c2] = (await (await fetch("../../zmath/data.js", { cache: "no-store" })).text()).match(/id:'calculus'.*?grad:\['(#\w+)','(#\w+)'\]/);
+  const words = [...document.querySelectorAll("#cal-tile-composed > text")].map((t) => t.outerHTML).join("");
+  const BLOCKS = 16, WIDE = 200 / BLOCKS, TOP = 30.5, LOW = 169.5, f = (v) => +v.toFixed(2);
+  const tops = (kind) => Array.from({ length: BLOCKS }, (_, k) => 96 - 50 * Math[kind]((k + 0.5) / BLOCKS * 2 * Math.PI)), sin = tops("sin"), cos = tops("cos");
+  const steps = (t, from = -6, first = 0) => t.slice(1).reduce((d, y, k) => { if (k < first) return d; const y0 = t[k], x = (k + 1) * WIDE, way = Math.sign(y - y0), q = Math.min(2, Math.abs(y - y0) / 2);
+    return q < 0.05 ? d : `${d} H${f(x - q)} Q${f(x)} ${f(y0)} ${f(x)} ${f(y0 + way * q)} V${f(y - way * q)} Q${f(x)} ${f(y)} ${f(x + q)} ${f(y)}`; }, `M${from} ${f(t[first])}`) + " H206";
+  const under = cos.map((y, k) => (k < 2 ? Math.max(y, sin[k]) : y)); // the tile now: under the cosine, cut at the sine next to the corner label
+  const share = (t) => Math.round(100 - t.reduce((sum, y) => sum + LOW - y, 0) / BLOCKS / (LOW - TOP) * 100);
+  const TILES = [
+    { name: "Now", yellow: under, back: steps(cos, 14, 1), front: steps(sin), dark: "Sine", light: "Cosine" },
+    { name: "Swapped", yellow: sin, back: steps(sin), front: steps(cos, 14, 1), dark: "Cosine", light: "Sine" },
+  ];
+  const fade = (id, a, b) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="26.7" x2="0" y2="173.3"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const line = (d, paint, width) => `<path d="${d}" fill="none" stroke="${paint}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${fade("g-sin", "#f7b53c", "#f0930e")}${fade("g-cos", "#fcd879", "#f9b94e")}${fade("g-soft", "#fff6d7", "#fff0c4")}</defs></svg>`);
+  const fit = () => all.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 120) / 436, (innerHeight - 200) / 154, 3.2)));
+  fit(); addEventListener("resize", fit);
+  all.innerHTML = TILES.map(({ name, yellow, back, front, dark, light }) => `<section data-white="${share(yellow)}"><h2>${name}</h2><div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:180,110,5"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Calculus tile, ${name}: ${dark} in front, ${light} behind"><path d="${steps(yellow)} V180 H-6 Z" fill="url(#g-soft)"/>${line(back, "url(#g-cos)", 3)}${line(front, "url(#g-sin)", 3.4)}${words}</svg></div></div><span class="psym"><span>Ca</span></span></div></div></div><p class="key"><span><i style="background:#f4a426"></i>${dark}</span><span><i style="background:#fac864"></i>${light}</span></p></section>`).join("");
+</script>
+</body>
+</html>

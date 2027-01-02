@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus tile: smooth wave and straight wave</title>
+<!-- Draft: "look closely at our other tile design and then generate a calc design that looks similar, using reference from the internet", then three pictures of a
+     smooth wave together with a square wave and a triangle wave (user, 2027-01-01). Drawing: calculus-fourier.js. Nothing here changes the app or the demo. -->
+<link rel="stylesheet" href="../../zmath/styles.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #f4f5fb; display: grid; place-items: center; overflow: auto; }
+  #tiles { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 24px; padding: 24px; }
+  /* borrow the real tile's frame, without the tray around it */
+  .lab-spot .scr[data-layout="home"] { width: auto; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; clip-path: none; }
+  .lab-spot .scr .ptile.fc { width: 218px; height: 152px; cursor: default; zoom: var(--k, 2); }
+</style>
+</head>
+<body>
+<div id="tiles"></div>
+<script type="importmap">{ "imports": { "./tile-covers.js": "../../zmath/tile-covers.js" } }</script>
+<script type="module">
+  await import("./calculus-look.js?v=" + Date.now());
+  const { fourier, INK } = await import("./calculus-fourier.js?v=" + Date.now());
+  await import("./geometry-look.js?v=" + Date.now());
+  const inside = (id) => document.getElementById(id).innerHTML;
+  const calculus = INK + fourier() + inside("cal-tile-composed").replace(/<use[^>]*>(<\/use>)?/, "");
+  /* the real drawings and colors of three other tiles, to compare */
+  const tiles = [["Geometry", "Ge", "#ffac5e", "#e0702a", "176,91,31", inside("geo-tile-composed")], ["Calculus, new", "Ca", "#ffc02e", "#ea9a00", "180,110,5", calculus],
+    ["Number Theory", "Nt", "#2fd3b0", "#159c7e", "14,130,104", inside("nt-tile-composed")], ["Probability", "Pr", "#a06ee0", "#6a36b5", "94,43,166", inside("prob-tile-composed")]];
+  document.getElementById("tiles").innerHTML = tiles.map(([name, sym, c1, c2, deep, drawing]) => `<div class="lab-spot"><div class="scr" data-layout="home"><div class="ptile fc" style="--c1:${c1};--c2:${c2};--deep:${deep}"><div class="pcard"><div class="coverwrap"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${name} tile">${drawing}</svg></div></div><div class="psym"><span>${sym}</span></div></div></div></div>`).join("");
+  /* two tiles next to each other and two below them, as big as the page allows */
+  const fit = () => document.body.style.setProperty("--k", Math.max(0.8, Math.min((innerWidth - 80) / 2 / 218, (innerHeight - 80) / 2 / 152, 4)));
+  fit(); addEventListener("resize", fit);
+</script>
+</body>
+</html>
